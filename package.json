@@ -1,0 +1,21 @@
+{
+  "name": "anngan-ledger-crm",
+  "version": "1.0.0",
+  "description": "Anngan Ledger CRM - Centralized File Inventory, Daily Market Conversions & Cash Flow Manager",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx serve ."
+  },
+  "keywords": [
+    "real-estate",
+    "crm",
+    "anngan",
+    "anngan-ledger-crm",
+    "file-ledger",
+    "cash-flow",
+    "mgh-pakistan"
+  ],
+  "author": "Anngan Tech Initiative",
+  "license": "MIT"
+}

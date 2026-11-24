@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Build outputs & caches
+dist/
+build/
+.npm/
+.gradle/
+*.log
+
+# Large Android generated files (if any)
+*.zip
+*.apk
+*.aab
+
+# OS files
+.DS_Store
+Thumbs.db

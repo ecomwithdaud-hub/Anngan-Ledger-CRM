@@ -1,0 +1,6 @@
+{
+  "appId": "com.anngan.crm",
+  "appName": "Anngan Ledger CRM",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Anngan Ledger CRM - File Inventory & Cash Flow Manager</title>
+  
+  <!-- PWA & Mobile App Meta Tags -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#064e3b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Anngan CRM">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mgh: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22'
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- SheetJS for real Excel export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Announcement / Saturday Cycle Bar -->
+  <div class="bg-gradient-to-r from-mgh-950 via-mgh-900 to-slate-900 text-white text-xs py-2 px-3 sm:px-4 border-b border-mgh-800 shadow-sm flex justify-between items-center gap-2">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Live Cloud
+      </span>
+      <span class="text-slate-300 hidden md:inline">Current Operating Cycle: <strong class="text-white">Sunday to Saturday Close</strong></span>
+      <span class="text-amber-400 font-medium text-[11px] hidden sm:inline"><i class="fa-solid fa-clock-rotate-left mr-1"></i>Saturday Close: 28-Nov</span>
+    </div>
+    <div class="flex items-center gap-2 sm:gap-4">
+      <!-- Role Switcher -->
+      <div class="flex items-center gap-1.5 bg-slate-800/80 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md border border-slate-700">
+        <span class="text-slate-400 text-[10px] uppercase tracking-wider font-semibold hidden sm:inline">Role:</span>
+        <button id="btn-toggle-role" onclick="toggleRole()" class="flex items-center gap-1 text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded transition bg-amber-500 text-slate-950 hover:bg-amber-400">
+          <i class="fa-solid fa-user-shield text-[10px]"></i> <span id="role-label">CEO View</span>
+        </button>
+      </div>
+      <button onclick="openSettingsModal()" class="text-slate-300 hover:text-white transition text-[11px] sm:text-xs flex items-center gap-1">
+        <i class="fa-solid fa-cloud text-amber-300"></i> <span class="hidden sm:inline">Backup</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm safe-top">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16 sm:h-20">
+        <!-- Brand Logo & Title -->
+        <div class="flex items-center gap-2.5 sm:gap-3.5">
+          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-tr from-mgh-800 to-mgh-600 flex items-center justify-center text-white shadow-md shadow-mgh-700/20 border border-emerald-400/30">
+            <i class="fa-solid fa-building-shield text-xl sm:text-2xl text-amber-300"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <span class="font-extrabold text-base sm:text-xl text-mgh-900 tracking-tight font-heading">ANNGAN CRM</span>
+              <span class="text-[9px] sm:text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded-full border border-amber-300">v2.0</span>
+            </div>
+            <p class="text-[10px] sm:text-xs text-slate-500 font-medium line-clamp-1">Anngan Ledger CRM • MGH Pakistan & Sector Files</p>
+          </div>
+        </div>
+
+        <!-- Header Actions: Clean on Mobile, Full on Desktop -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+          <button onclick="openRateModal()" class="hidden sm:inline-flex px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg items-center gap-1.5 transition">
+            <i class="fa-solid fa-sliders text-mgh-700"></i>
+            <span>Daily Rates</span>
+          </button>
+          <button onclick="openCalculatorTab()" class="hidden md:inline-flex px-3 py-2 text-xs font-semibold text-mgh-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg items-center gap-1.5 transition">
+            <i class="fa-solid fa-calculator text-emerald-600"></i>
+            <span>Calculator</span>
+          </button>
+          <button onclick="openNewTransactionModal()" class="px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-bold text-white bg-gradient-to-r from-mgh-700 to-mgh-800 hover:from-mgh-800 hover:to-mgh-900 rounded-lg shadow-sm hover:shadow flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-plus-circle text-amber-300"></i>
+            <span>Log Entry</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (Desktop & Tablet) -->
+      <nav class="hidden md:flex space-x-1 sm:space-x-2 border-t border-slate-100 overflow-x-auto py-2 text-xs scrollbar-none">
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab active px-3.5 py-2 rounded-lg flex items-center gap-2 font-medium whitespace-nowrap">
+          <i class="fa-solid fa-chart-line"></i> Dashboard & Live Stock
+        </button>
+        <button onclick="switchTab('calculator')" id="tab-calculator" class="nav-tab px-3.5 py-2 rounded-lg flex items-center gap-2 font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">
+          <i class="fa-solid fa-arrow-right-arrow-left"></i> File Trade Calculator
+        </button>
+        <button onclick="switchTab('ledger')" id="tab-ledger" class="nav-tab px-3.5 py-2 rounded-lg flex items-center gap-2 font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">
+          <i class="fa-solid fa-receipt"></i> Intake & Issuance Ledger
+        </button>
+        <button onclick="switchTab('approvals')" id="tab-approvals" class="nav-tab px-3.5 py-2 rounded-lg flex items-center gap-2 font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">
+          <i class="fa-solid fa-stamp text-amber-600"></i> CEO Approvals Gate
+          <span id="badge-pending-count" class="bg-amber-500 text-slate-950 font-bold px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+        </button>
+        <button onclick="switchTab('khata')" id="tab-khata" class="nav-tab px-3.5 py-2 rounded-lg flex items-center gap-2 font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">
+          <i class="fa-solid fa-book-bookmark"></i> Dealer Khata
+        </button>
+        <button onclick="switchTab('pdc')" id="tab-pdc" class="nav-tab px-3.5 py-2 rounded-lg flex items-center gap-2 font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">
+          <i class="fa-solid fa-money-check-dollar"></i> PDC & Checks
+        </button>
+        <button onclick="switchTab('reports')" id="tab-reports" class="nav-tab px-3.5 py-2 rounded-lg flex items-center gap-2 font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">
+          <i class="fa-solid fa-file-excel text-emerald-600"></i> Saturday & Monthly Reports
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- CEO PENDING APPROVAL NOTICE BANNER (when pending items exist) -->
+    <div id="ceo-alert-banner" class="hidden mb-6 bg-gradient-to-r from-amber-500 to-amber-600 rounded-xl p-4 text-slate-950 shadow-md flex items-center justify-between flex-wrap gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-slate-950 text-amber-400 flex items-center justify-center text-lg font-bold">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h4 class="font-extrabold text-sm tracking-wide">CEO APPROVAL GATE: <span id="banner-pending-text">2 File Issuances Awaiting Your Sign-Off</span></h4>
+          <p class="text-xs text-slate-900 font-medium">Physical files are held in office security and will NOT be released to dealers until you review and approve.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="switchTab('approvals')" class="bg-slate-950 hover:bg-slate-900 text-white font-bold text-xs px-4 py-2 rounded-lg shadow transition flex items-center gap-2">
+          <span>Review Approval Tray</span> <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: DASHBOARD & LIVE STOCK -->
+    <div id="view-dashboard" class="space-y-6">
+      
+      <!-- Live Cash Flow Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Card 1: Liquid Cash In -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm relative overflow-hidden">
+          <div class="flex justify-between items-start mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Liquid Cash In</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-arrow-down-left"></i>
+            </span>
+          </div>
+          <div class="text-2xl font-extrabold text-slate-900 font-heading" id="kpi-cash-in">PKR 0</div>
+          <div class="mt-2 text-xs text-emerald-600 flex items-center gap-1 font-medium">
+            <i class="fa-solid fa-circle-check"></i> Realized cash & cleared PDCs
+          </div>
+        </div>
+
+        <!-- Card 2: Cash Out -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm relative overflow-hidden">
+          <div class="flex justify-between items-start mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Cash Out</span>
+            <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-arrow-up-right"></i>
+            </span>
+          </div>
+          <div class="text-2xl font-extrabold text-slate-900 font-heading" id="kpi-cash-out">PKR 0</div>
+          <div class="mt-2 text-xs text-rose-600 flex items-center gap-1 font-medium">
+            <i class="fa-solid fa-arrow-trend-down"></i> Settlements & file trade balances
+          </div>
+        </div>
+
+        <!-- Card 3: Net Cash Balance -->
+        <div class="bg-white rounded-xl p-5 border border-emerald-200 shadow-sm bg-gradient-to-br from-white to-emerald-50/40 relative overflow-hidden">
+          <div class="flex justify-between items-start mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-mgh-800">Net Office Cash Balance</span>
+            <span class="w-8 h-8 rounded-lg bg-mgh-700 text-white flex items-center justify-center text-sm">
+              <i class="fa-solid fa-vault"></i>
+            </span>
+          </div>
+          <div class="text-2xl font-extrabold text-mgh-900 font-heading" id="kpi-net-cash">PKR 0</div>
+          <div class="mt-2 text-xs text-mgh-700 flex items-center gap-1 font-medium">
+            <i class="fa-solid fa-shield-halved"></i> Active liquid reserves in hand
+          </div>
+        </div>
+
+        <!-- Card 4: Post-Dated Checks (PDC) -->
+        <div class="bg-white rounded-xl p-5 border border-amber-200 shadow-sm bg-gradient-to-br from-white to-amber-50/40 relative overflow-hidden">
+          <div class="flex justify-between items-start mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Uncleared PDCs</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-money-check"></i>
+            </span>
+          </div>
+          <div class="text-2xl font-extrabold text-amber-950 font-heading" id="kpi-pdc-pending">PKR 0</div>
+          <div class="mt-2 text-xs text-amber-700 flex items-center justify-between font-medium">
+            <span>Pending maturity clearance</span>
+            <a href="javascript:switchTab('pdc')" class="underline hover:text-amber-900 font-bold">View checks</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-Time Physical Stock Visibility (All 7 Categories) -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 font-heading flex items-center gap-2">
+              <i class="fa-solid fa-boxes-stacked text-mgh-700"></i>
+              Physical File Inventory on Hand (7 Categories)
+            </h3>
+            <p class="text-xs text-slate-500">Live vault inventory tracked per serial number. Reserved files reflect pending CEO approvals.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openRateModal()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-pen-to-square text-amber-600"></i> Update Daily Rates
+            </button>
+          </div>
+        </div>
+
+        <!-- 7 Category Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="inventory-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Quick Action Panels: Trade Calculator Preview & Recent Approved Activity -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Quick Trade Card -->
+        <div class="bg-gradient-to-br from-mgh-900 to-slate-900 rounded-2xl p-6 text-white shadow-md flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs uppercase tracking-wider font-bold text-amber-400"><i class="fa-solid fa-calculator mr-1"></i> Conversion Assistant</span>
+              <span class="text-[11px] bg-white/10 px-2 py-0.5 rounded text-slate-300">Daily Formula</span>
+            </div>
+            <h4 class="text-lg font-bold font-heading mb-2">Automated File Trade Difference</h4>
+            <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+              Dealers frequently exchange smaller files (e.g. 13 to 15 Green Slips) for 1 Kanal file. Our calculator instantly determines exact cash receivable or payable at active market rates.
+            </p>
+            <div class="bg-white/10 rounded-xl p-3 text-xs space-y-2 border border-white/10">
+              <div class="flex justify-between">
+                <span class="text-slate-300">14 Green Slips @ PKR 310K:</span>
+                <span class="font-bold text-white">PKR 4,340,000</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-300">1x 1 Kanal File @ PKR 4.2M:</span>
+                <span class="font-bold text-white">PKR 4,200,000</span>
+              </div>
+              <div class="border-t border-white/20 pt-1.5 flex justify-between font-bold text-amber-300">
+                <span>Office Cash Settlement (Paid):</span>
+                <span>PKR 140,000</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="switchTab('calculator')" class="mt-6 w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition shadow">
+            <span>Open Interactive Exchange Calculator</span> <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- Recent Ledger Feed -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center mb-4">
+              <h4 class="text-sm font-bold uppercase tracking-wide text-slate-700 font-heading">Recent Ledger Transactions</h4>
+              <button onclick="switchTab('ledger')" class="text-xs text-mgh-700 hover:text-mgh-900 font-semibold">View All <i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="text-slate-400 border-b border-slate-100 uppercase text-[10px] tracking-wider">
+                    <th class="pb-2 font-semibold">Trx ID / Date</th>
+                    <th class="pb-2 font-semibold">Dealer</th>
+                    <th class="pb-2 font-semibold">Category & Type</th>
+                    <th class="pb-2 font-semibold">Value</th>
+                    <th class="pb-2 font-semibold">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100" id="recent-ledger-tbody">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Every physical file is locked to its serial number.</span>
+            <button onclick="openNewTransactionModal()" class="text-xs font-bold text-mgh-700 hover:underline">+ New Entry</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: FILE TRADE & CONVERSION CALCULATOR -->
+    <div id="view-calculator" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+        <div class="max-w-3xl">
+          <span class="text-xs font-bold text-mgh-700 uppercase tracking-wider bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Core Operational Tool
+          </span>
+          <h2 class="text-xl font-extrabold text-slate-900 font-heading mt-2">Automated File Exchange & Conversion Calculator</h2>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+            Eliminate manual calculator errors. Compute instant trades where a dealer submits multiple smaller files (such as 13–15 Green Slips or Submissions) in exchange for 1 Kanal or 10 Marla files, along with cash settlements.
+          </p>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Step 1: Submitting Files (In) -->
+          <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">1</span>
+                Dealer Submits Files (Intake)
+              </h3>
+              <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Inward Files</span>
+            </div>
+
+            <div class="space-y-4 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">File Category</label>
+                <select id="calc-in-cat" onchange="runCalculator()" class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs font-medium focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+                  <option value="Green Slip" selected>Green Slip</option>
+                  <option value="Submission File">Submission File</option>
+                  <option value="10 Marla File">10 Marla File</option>
+                  <option value="Open File">Open File</option>
+                  <option value="Zamindar File">Zamindar File</option>
+                  <option value="Affidavit File">Affidavit File</option>
+                  <option value="1 Kanal File">1 Kanal File</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Quantity</label>
+                  <input type="number" id="calc-in-qty" value="14" min="1" oninput="runCalculator()" class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs font-medium focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Active Daily Rate</label>
+                  <div id="calc-in-rate" class="w-full bg-slate-100 border border-slate-200 rounded-lg p-2.5 text-xs font-bold text-slate-700">PKR 310,000</div>
+                </div>
+              </div>
+
+              <div class="bg-emerald-50 rounded-lg p-3 border border-emerald-200 text-xs flex justify-between items-center">
+                <span class="text-emerald-900 font-semibold">Total Intake Value:</span>
+                <span id="calc-in-total" class="font-extrabold text-emerald-700 text-sm">PKR 4,340,000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Target File Requested (Out) -->
+          <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs">2</span>
+                Office Issues Target File (Outward)
+              </h3>
+              <span class="text-[11px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">Outward File</span>
+            </div>
+
+            <div class="space-y-4 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Target File Category</label>
+                <select id="calc-out-cat" onchange="runCalculator()" class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs font-medium focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+                  <option value="1 Kanal File" selected>1 Kanal File</option>
+                  <option value="10 Marla File">10 Marla File</option>
+                  <option value="Affidavit File">Affidavit File</option>
+                  <option value="Open File">Open File</option>
+                  <option value="Zamindar File">Zamindar File</option>
+                  <option value="Submission File">Submission File</option>
+                  <option value="Green Slip">Green Slip</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Quantity</label>
+                  <input type="number" id="calc-out-qty" value="1" min="1" oninput="runCalculator()" class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs font-medium focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Active Daily Rate</label>
+                  <div id="calc-out-rate" class="w-full bg-slate-100 border border-slate-200 rounded-lg p-2.5 text-xs font-bold text-slate-700">PKR 4,200,000</div>
+                </div>
+              </div>
+
+              <div class="bg-amber-50 rounded-lg p-3 border border-amber-200 text-xs flex justify-between items-center">
+                <span class="text-amber-900 font-semibold">Total Outward Value:</span>
+                <span id="calc-out-total" class="font-extrabold text-amber-800 text-sm">PKR 4,200,000</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conversion Result Settlement Box -->
+        <div class="mt-6 bg-gradient-to-r from-slate-900 via-mgh-950 to-slate-900 rounded-xl p-6 text-white shadow-lg border border-mgh-700/50">
+          <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div>
+              <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Settlement Calculation Outcome</span>
+              <h3 class="text-2xl font-extrabold font-heading mt-1" id="calc-result-title">Office Pays Dealer: PKR 140,000</h3>
+              <p class="text-xs text-slate-300 mt-1" id="calc-result-explanation">
+                The submitted 14 Green Slips (PKR 4,340,000) exceed the target 1 Kanal file (PKR 4,200,000). Office settles the remaining difference in cash.
+              </p>
+              <div class="mt-3 flex items-center gap-3 text-xs">
+                <span class="bg-white/10 px-2.5 py-1 rounded text-slate-300">
+                  Equivalent Ratio: <strong class="text-amber-300" id="calc-result-ratio">13.55 Green Slips per 1 Kanal File</strong>
+                </span>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+              <button onclick="applyTradeToNewTransaction()" class="px-5 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition shadow-md whitespace-nowrap">
+                <i class="fa-solid fa-file-signature"></i> Post This Trade to Ledger
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: INTAKE & ISSUANCE LEDGER -->
+    <div id="view-ledger" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 font-heading">Intake & Issuance Master Ledger</h2>
+            <p class="text-xs text-slate-500">Every physical file movement is logged with dealer details, payment modes, locked rates, and serial verification.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportLedgerToExcel()" class="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg flex items-center gap-2 transition">
+              <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
+            </button>
+            <button onclick="openNewTransactionModal()" class="px-4 py-2 text-xs font-bold text-white bg-mgh-700 hover:bg-mgh-800 rounded-lg flex items-center gap-2 transition shadow-sm">
+              <i class="fa-solid fa-plus-circle text-amber-300"></i> New Entry
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Search Dealer / Serial / ID</label>
+            <input type="text" id="filter-search" oninput="renderLedger()" placeholder="e.g. Al-Madina or MGH-KN-1024" class="w-full bg-white border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Transaction Type</label>
+            <select id="filter-type" onchange="renderLedger()" class="w-full bg-white border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+              <option value="all">All Types (Intake, Issuance, Trade)</option>
+              <option value="intake">Intake (Office Received)</option>
+              <option value="issuance">Issuance (Handed Out)</option>
+              <option value="exchange">Exchange Trade</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">File Category</label>
+            <select id="filter-category" onchange="renderLedger()" class="w-full bg-white border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+              <option value="all">All 7 Categories</option>
+              <option value="1 Kanal File">1 Kanal File</option>
+              <option value="10 Marla File">10 Marla File</option>
+              <option value="Green Slip">Green Slip</option>
+              <option value="Submission File">Submission File</option>
+              <option value="Open File">Open File</option>
+              <option value="Zamindar File">Zamindar File</option>
+              <option value="Affidavit File">Affidavit File</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Approval Status</label>
+            <select id="filter-status" onchange="renderLedger()" class="w-full bg-white border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+              <option value="all">All Statuses</option>
+              <option value="approved">Approved</option>
+              <option value="pending">Pending CEO Approval</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Ledger Table -->
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] font-bold tracking-wider">
+              <tr>
+                <th class="p-3">Trx ID & Date</th>
+                <th class="p-3">Dealer & Contact</th>
+                <th class="p-3">Type</th>
+                <th class="p-3">Category & Qty</th>
+                <th class="p-3">Locked Rate</th>
+                <th class="p-3">Total Value</th>
+                <th class="p-3">Payment & Cash</th>
+                <th class="p-3">File Serials</th>
+                <th class="p-3">CEO Status</th>
+                <th class="p-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="master-ledger-tbody" class="divide-y divide-slate-100">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 4: CEO APPROVAL GATE TRAY -->
+    <div id="view-approvals" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-bold">
+                <i class="fa-solid fa-shield-halved"></i>
+              </span>
+              <h2 class="text-xl font-extrabold text-slate-900 font-heading">Two-Tier CEO Approval Gate</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">
+              Separates staff submission from physical file release. Files cannot be physically handed over to dealers until the CEO signs off.
+            </p>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-semibold text-slate-400">Current Permission:</span>
+            <span id="ceo-tray-auth-badge" class="ml-1 px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+              CEO Authorized
+            </span>
+          </div>
+        </div>
+
+        <div id="approvals-tray-content" class="space-y-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 5: DEALER LEDGER ("KHATA") -->
+    <div id="view-khata" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 font-heading">Dealer Khata & Running Balance Tracker</h2>
+            <p class="text-xs text-slate-500">Tracks cumulative file commitments, payables, and receivables per dealer so partial settlements are never lost.</p>
+          </div>
+          <div>
+            <input type="text" id="khata-search" oninput="renderKhata()" placeholder="Search dealer name..." class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="khata-cards-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 6: PDC & CHECK CLEARANCE TRACKER -->
+    <div id="view-pdc" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 font-heading">Post-Dated Check (PDC) & Clearance Tracker</h2>
+            <p class="text-xs text-slate-500">Separates liquid cash in hand from uncleared checks. Track maturity dates and mark clearance with one click.</p>
+          </div>
+          <div>
+            <button onclick="openNewPdcModal()" class="px-3.5 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-lg flex items-center gap-2 transition">
+              <i class="fa-solid fa-plus text-amber-400"></i> Add Cheque Record
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] font-bold tracking-wider">
+              <tr>
+                <th class="p-3">Check Number</th>
+                <th class="p-3">Bank Name</th>
+                <th class="p-3">Dealer</th>
+                <th class="p-3">Amount (PKR)</th>
+                <th class="p-3">Issue Date</th>
+                <th class="p-3">Maturity Date</th>
+                <th class="p-3">Status</th>
+                <th class="p-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="pdc-tbody" class="divide-y divide-slate-100">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 7: SATURDAY WEEKLY & MONTHLY REPORTS -->
+    <div id="view-reports" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 font-heading">Automated Weekly & Monthly Reports</h2>
+            <p class="text-xs text-slate-500">Weekly closing operates Sunday through Saturday. Export complete multi-sheet Excel workbooks or print executive summaries.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportFullWorkbookExcel()" class="px-4 py-2.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg flex items-center gap-2 transition shadow">
+              <i class="fa-solid fa-file-excel text-amber-300"></i> Download Full Master Excel (.xlsx)
+            </button>
+            <button onclick="window.print()" class="px-3.5 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg flex items-center gap-2 transition">
+              <i class="fa-solid fa-print"></i> Print Summary
+            </button>
+          </div>
+        </div>
+
+        <!-- Weekly Closing Cycles Card -->
+        <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 mb-6">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-calendar-check text-mgh-700"></i> Saturday Weekly Close Status
+            </h3>
+            <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">Automated Saturday Reconciliation</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            <div class="bg-white p-3 rounded-lg border border-slate-200">
+              <span class="text-slate-400 block font-medium">Active Week Cycle:</span>
+              <span class="font-bold text-slate-800">Sunday 22-Nov to Saturday 28-Nov-2026</span>
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-slate-200">
+              <span class="text-slate-400 block font-medium">Files In/Out This Cycle:</span>
+              <span class="font-bold text-slate-800" id="weekly-files-summary">15 In / 3 Out</span>
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-slate-200">
+              <span class="text-slate-400 block font-medium">Net Realized Cash This Cycle:</span>
+              <span class="font-bold text-mgh-800" id="weekly-cash-summary">PKR 5,650,000</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comprehensive Report Tables -->
+        <div class="space-y-6">
+          <h4 class="font-bold text-sm text-slate-800 uppercase tracking-wide">Category-Wise Physical Stock Audit</h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] font-bold tracking-wider">
+                <tr>
+                  <th class="p-3">File Category</th>
+                  <th class="p-3">Daily Locked Rate (PKR)</th>
+                  <th class="p-3">Opening Stock</th>
+                  <th class="p-3">Total In</th>
+                  <th class="p-3">Issued (Approved)</th>
+                  <th class="p-3">Reserved (Pending)</th>
+                  <th class="p-3">Available Balance</th>
+                  <th class="p-3">Total Asset Valuation</th>
+                </tr>
+              </thead>
+              <tbody id="report-stock-tbody" class="divide-y divide-slate-100">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-1.5 flex justify-around items-center shadow-lg safe-bottom">
+    <button onclick="switchTab('dashboard')" id="mob-tab-dashboard" class="flex flex-col items-center py-1 px-2 text-mgh-800 font-bold text-[10px]">
+      <i class="fa-solid fa-chart-line text-base mb-0.5"></i>
+      <span>Stock</span>
+    </button>
+    <button onclick="switchTab('calculator')" id="mob-tab-calculator" class="flex flex-col items-center py-1 px-2 text-slate-500 font-medium text-[10px]">
+      <i class="fa-solid fa-arrow-right-arrow-left text-base mb-0.5"></i>
+      <span>Trade</span>
+    </button>
+    <button onclick="openNewTransactionModal()" class="flex flex-col items-center -mt-5">
+      <div class="w-12 h-12 rounded-full bg-mgh-800 text-amber-300 flex items-center justify-center shadow-lg border-2 border-white hover:scale-105 transition">
+        <i class="fa-solid fa-plus text-lg"></i>
+      </div>
+      <span class="text-[9px] font-bold text-slate-700 mt-0.5">Log Entry</span>
+    </button>
+    <button onclick="switchTab('approvals')" id="mob-tab-approvals" class="flex flex-col items-center py-1 px-2 text-slate-500 font-medium text-[10px] relative">
+      <i class="fa-solid fa-stamp text-base mb-0.5"></i>
+      <span>Approvals</span>
+      <span id="mob-badge-pending-count" class="absolute -top-1 right-0 bg-amber-500 text-slate-950 font-bold px-1 rounded-full text-[9px] min-w-[14px] text-center">0</span>
+    </button>
+    <button onclick="switchTab('khata')" id="mob-tab-khata" class="flex flex-col items-center py-1 px-2 text-slate-500 font-medium text-[10px]">
+      <i class="fa-solid fa-book-bookmark text-base mb-0.5"></i>
+      <span>Khata</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: LOG NEW TRANSACTION -->
+  <div id="modal-transaction" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl modal-content max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center pb-4 border-b border-slate-100">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900 font-heading">Record New File Transaction</h3>
+          <p class="text-xs text-slate-500">Standardized intake & issuance entry with real-time serial duplicate guard.</p>
+        </div>
+        <button onclick="closeModal('modal-transaction')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form id="form-transaction" onsubmit="handleTransactionSubmit(event)" class="mt-4 space-y-4 text-xs">
+        
+        <!-- Transaction Type Selector -->
+        <div>
+          <label class="block font-bold text-slate-700 mb-1.5">Transaction Type</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer border border-slate-300 rounded-lg p-2.5 text-center has-[:checked]:border-mgh-600 has-[:checked]:bg-emerald-50 has-[:checked]:text-mgh-900 transition font-semibold">
+              <input type="radio" name="trxType" value="intake" checked onchange="toggleTrxTypeFields()" class="hidden">
+              <i class="fa-solid fa-arrow-down-left mr-1 text-emerald-600"></i> Intake (Receive)
+            </label>
+            <label class="cursor-pointer border border-slate-300 rounded-lg p-2.5 text-center has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50 has-[:checked]:text-amber-950 transition font-semibold">
+              <input type="radio" name="trxType" value="issuance" onchange="toggleTrxTypeFields()" class="hidden">
+              <i class="fa-solid fa-arrow-up-right mr-1 text-amber-600"></i> Issuance (Handout)
+            </label>
+            <label class="cursor-pointer border border-slate-300 rounded-lg p-2.5 text-center has-[:checked]:border-purple-600 has-[:checked]:bg-purple-50 has-[:checked]:text-purple-950 transition font-semibold">
+              <input type="radio" name="trxType" value="exchange" onchange="toggleTrxTypeFields()" class="hidden">
+              <i class="fa-solid fa-arrow-right-arrow-left mr-1 text-purple-600"></i> File Exchange
+            </label>
+          </div>
+        </div>
+
+        <!-- Dealer Information -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Dealer / Submitter Name *</label>
+            <input type="text" id="trx-dealer" list="dealers-datalist" required placeholder="e.g. Al-Madina Real Estate" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+            <datalist id="dealers-datalist">
+              <option value="Al-Madina Real Estate">
+              <option value="Chaudhry & Sons Builders">
+              <option value="Raja Estate Network">
+              <option value="Mangla City Associates">
+              <option value="Malik Real Estate & Builders">
+            </datalist>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Contact Phone Number *</label>
+            <input type="text" id="trx-contact" required placeholder="+92 300 1234567" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- File Category and Quantity -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">File Category *</label>
+            <select id="trx-category" onchange="updateTrxRatePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-medium focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+              <option value="1 Kanal File">1 Kanal File</option>
+              <option value="10 Marla File">10 Marla File</option>
+              <option value="Green Slip">Green Slip</option>
+              <option value="Submission File">Submission File</option>
+              <option value="Open File">Open File</option>
+              <option value="Zamindar File">Zamindar File</option>
+              <option value="Affidavit File">Affidavit File</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Quantity *</label>
+            <input type="number" id="trx-qty" value="1" min="1" required oninput="updateTrxRatePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Total Valuation</label>
+            <div id="trx-total-val" class="w-full bg-slate-100 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800">PKR 4,200,000</div>
+          </div>
+        </div>
+
+        <!-- Serial Numbers & Duplicate Guard Validation -->
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="block font-semibold text-slate-700">File Serial Numbers (Comma or line separated) *</label>
+            <span class="text-[11px] text-mgh-700 font-semibold"><i class="fa-solid fa-shield-halved"></i> Duplicate Guard Active</span>
+          </div>
+          <textarea id="trx-serials" rows="2" required placeholder="e.g. MGH-KN-1029, MGH-KN-1030" oninput="validateSerialsInput()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-mono text-xs focus:ring-2 focus:ring-mgh-600 focus:outline-none"></textarea>
+          <div id="serial-error-box" class="hidden mt-1.5 p-2 rounded bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-triangle-exclamation"></i> <span id="serial-error-text">Duplicate serial detected!</span>
+          </div>
+        </div>
+
+        <!-- Payment Mode & Cash Details -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Payment Mode</label>
+            <select id="trx-payment-mode" onchange="togglePdcFields()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-medium focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+              <option value="Cash">Cash in Hand</option>
+              <option value="Online Transfer">Online Bank Transfer</option>
+              <option value="Check/PDC">Post-Dated Check (PDC)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Cash Received (from Dealer)</label>
+            <input type="number" id="trx-cash-in" value="0" min="0" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Cash Paid (Office settlement)</label>
+            <input type="number" id="trx-cash-out" value="0" min="0" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Optional PDC Fields -->
+        <div id="pdc-extra-fields" class="hidden p-3 bg-amber-50/50 rounded-lg border border-amber-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-amber-900 mb-1">Bank Name & Cheque Number</label>
+            <input type="text" id="trx-check-num" placeholder="e.g. Meezan Bank # 99214" class="w-full bg-white border border-amber-300 rounded p-2 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-amber-900 mb-1">Maturity / Clearance Date</label>
+            <input type="date" id="trx-check-date" class="w-full bg-white border border-amber-300 rounded p-2 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Remarks & Office Notes</label>
+          <input type="text" id="trx-remarks" placeholder="e.g. Client file exchange against Sector B agreement" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+        </div>
+
+        <!-- Submission Buttons -->
+        <div class="pt-4 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-transaction')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition">Cancel</button>
+          <button type="submit" id="btn-submit-trx" class="px-5 py-2 bg-mgh-700 hover:bg-mgh-800 text-white font-bold rounded-lg shadow transition flex items-center gap-2">
+            <i class="fa-solid fa-check"></i> <span>Commit Transaction</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DAILY MARKET RATE MANAGER -->
+  <div id="modal-rates" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl modal-content">
+      <div class="flex justify-between items-center pb-4 border-b border-slate-100">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2 py-0.5 rounded">CEO & Admin Only</span>
+          <h3 class="text-lg font-extrabold text-slate-900 font-heading mt-1">Daily Market Rate Control</h3>
+        </div>
+        <button onclick="closeModal('modal-rates')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <p class="text-xs text-slate-500 mt-2 mb-4">
+        Updated rates apply automatically to all subsequent calculations. All historical ledger entries remain locked at their original transaction rates.
+      </p>
+
+      <div class="space-y-3 text-xs" id="rate-inputs-container">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end gap-2">
+        <button onclick="closeModal('modal-rates')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg">Cancel</button>
+        <button onclick="saveUpdatedRates()" class="px-4 py-2 bg-mgh-700 hover:bg-mgh-800 text-white font-bold rounded-lg shadow">Save & Lock Daily Rates</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: WHATSAPP RECEIPT PREVIEW & SHARE -->
+  <div id="modal-receipt" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl modal-content">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+        <h3 class="text-base font-extrabold text-slate-900 font-heading flex items-center gap-2">
+          <i class="fa-brands fa-whatsapp text-emerald-600 text-xl"></i>
+          Digital WhatsApp Receipt
+        </h3>
+        <button onclick="closeModal('modal-receipt')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="mt-4 bg-slate-900 text-emerald-300 font-mono text-xs p-4 rounded-xl whitespace-pre-wrap select-all overflow-y-auto max-h-72 border border-slate-800" id="receipt-text-preview">
+        <!-- Generated text -->
+      </div>
+
+      <div class="mt-4 flex gap-2">
+        <button onclick="copyReceiptText()" id="btn-copy-receipt" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition">
+          <i class="fa-regular fa-copy"></i> <span>Copy Text</span>
+        </button>
+        <button onclick="sendReceiptToWhatsApp()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition shadow">
+          <i class="fa-brands fa-whatsapp text-base"></i> <span>Open WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS & FIREBASE CONFIG -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl modal-content">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+        <h3 class="text-base font-extrabold text-slate-900 font-heading flex items-center gap-2">
+          <i class="fa-solid fa-cloud text-mgh-700"></i> Cloud Storage & Data Management
+        </h3>
+        <button onclick="closeModal('modal-settings')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="mt-4 space-y-4 text-xs">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-emerald-900">
+          <strong class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> Local Reactive Storage Active</strong>
+          <p class="text-[11px] mt-1 text-emerald-800">All file serials, rates, and cash balances are stored permanently in browser storage with instant audit integrity.</p>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Firebase Cloud Sync Configuration</label>
+          <input type="text" id="firebase-project-id" placeholder="mgh-pakistan-crm (Firebase Project ID)" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs font-mono">
+          <p class="text-[11px] text-slate-400 mt-1">Connect your Firebase Firestore database for real-time mobile push notifications to the CEO.</p>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+          <button onclick="exportDataBackup()" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs flex items-center justify-center gap-1">
+            <i class="fa-solid fa-download"></i> Backup JSON
+          </button>
+          <button onclick="resetAllDemoData()" class="py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-lg text-xs flex items-center gap-1">
+            <i class="fa-solid fa-rotate-left"></i> Reset Demo Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MOBILE APP & APK INSTALLER -->
+  <div id="modal-mobile-app" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl modal-content max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-bold text-lg">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 font-heading">Anngan Mobile App & APK Generator</h3>
+            <p class="text-xs text-slate-500">Run Anngan Ledger CRM directly as an installed app on Android phones, iPhones, or tablets.</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-mobile-app')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="mt-4 space-y-5 text-xs">
+        
+        <!-- PWA Direct Install Box (Instant) -->
+        <div class="bg-gradient-to-br from-emerald-50 to-emerald-100/60 border border-emerald-300 rounded-xl p-5 text-emerald-950">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-200/80 px-2 py-0.5 rounded">Fastest & Recommended</span>
+              <h4 class="font-extrabold text-sm text-emerald-950 mt-1 flex items-center gap-1.5">
+                <i class="fa-solid fa-bolt text-amber-500"></i> Direct App Install (Android & iPhone PWA)
+              </h4>
+              <p class="text-xs text-emerald-800 mt-0.5">
+                Installs directly onto your phone home screen with the official MGH gold & green icon. Opens in native full-screen without browser address bar.
+              </p>
+            </div>
+            <button id="btn-pwa-install" onclick="triggerPwaInstall()" class="px-5 py-2.5 bg-mgh-800 hover:bg-mgh-900 text-white font-bold rounded-xl shadow transition flex items-center gap-2 whitespace-nowrap">
+              <i class="fa-solid fa-download text-amber-300"></i> <span>Install on This Device</span>
+            </button>
+          </div>
+
+          <!-- Mobile Specific Instructions -->
+          <div class="mt-4 pt-3 border-t border-emerald-200/80 grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+            <div class="bg-white/80 p-3 rounded-lg border border-emerald-200">
+              <strong class="font-bold text-slate-800 block mb-1 flex items-center gap-1">
+                <i class="fa-brands fa-android text-emerald-600 text-sm"></i> On Android (Chrome / Edge):
+              </strong>
+              <span>Tap the 3 dots menu (⋮) at top-right &rarr; Tap <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.</span>
+            </div>
+            <div class="bg-white/80 p-3 rounded-lg border border-emerald-200">
+              <strong class="font-bold text-slate-800 block mb-1 flex items-center gap-1">
+                <i class="fa-brands fa-apple text-slate-800 text-sm"></i> On iPhone (Safari):
+              </strong>
+              <span>Tap the <strong>Share</strong> button (<i class="fa-solid fa-arrow-up-from-bracket"></i>) at the bottom &rarr; Tap <strong>"Add to Home Screen"</strong>.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Standalone APK Generation Guide -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5">
+          <h4 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+            <i class="fa-brands fa-android text-emerald-600 text-base"></i>
+            How to Build a Standalone .APK File for Android
+          </h4>
+          <p class="text-xs text-slate-500 mt-1">If you specifically want a downloadable <strong>.apk</strong> file to share with the CEO or staff via WhatsApp or email, choose either method below:</p>
+
+          <div class="mt-4 space-y-3">
+            <!-- Option 1: PWABuilder (1-click online) -->
+            <div class="p-3.5 bg-white rounded-lg border border-slate-200">
+              <div class="flex justify-between items-center mb-1">
+                <strong class="font-bold text-slate-800 text-xs">Method A: 1-Click Online APK (Free via PWABuilder by Microsoft)</strong>
+                <span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">No Coding Needed</span>
+              </div>
+              <ol class="list-decimal list-inside space-y-1 text-slate-600 text-[11px] mt-2">
+                <li>Host this CRM folder on any free host (e.g., <strong>Vercel</strong>, <strong>Netlify</strong>, or <strong>Firebase Hosting</strong>).</li>
+                <li>Go to <a href="https://www.pwabuilder.com" target="_blank" class="text-mgh-700 underline font-bold">PWABuilder.com</a> and paste your website URL.</li>
+                <li>Click <strong>"Package for Android"</strong> &rarr; Click <strong>"Generate APK"</strong>.</li>
+                <li>Download your signed <strong>.apk</strong> and install it on any Android phone!</li>
+              </ol>
+            </div>
+
+            <!-- Option 2: Capacitor (Developer Native Build) -->
+            <div class="p-3.5 bg-white rounded-lg border border-slate-200">
+              <div class="flex justify-between items-center mb-1">
+                <strong class="font-bold text-slate-800 text-xs">Method B: Capacitor CLI (Generates native Android Studio project)</strong>
+                <span class="text-[10px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">Native Code</span>
+              </div>
+              <p class="text-slate-500 text-[11px] mb-2">Run these simple commands inside your project folder:</p>
+              <pre class="bg-slate-900 text-emerald-300 p-2.5 rounded-md font-mono text-[10px] overflow-x-auto select-all">
+npm install @capacitor/core @capacitor/cli @capacitor/android
+npx cap init "MGH Pakistan CRM" "com.mghpakistan.crm"
+npx cap add android
+npx cap copy
+npx cap open android</pre>
+              <p class="text-[11px] text-slate-500 mt-1.5">In Android Studio, click <strong>Build &rarr; Build Bundle(s) / APK(s) &rarr; Build APK(s)</strong>. Your APK is ready in the output folder!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phone WiFi Testing Helper -->
+        <div class="p-4 bg-amber-50/60 rounded-xl border border-amber-200 flex flex-col sm:flex-row justify-between items-center gap-3">
+          <div>
+            <strong class="font-bold text-amber-950 text-xs block flex items-center gap-1.5">
+              <i class="fa-solid fa-wifi text-amber-600"></i> Want to test right now on your phone over WiFi?
+            </strong>
+            <p class="text-[11px] text-amber-800 mt-0.5">
+              Run <code class="bg-amber-100 px-1 py-0.5 rounded font-mono font-bold text-amber-900">npx serve -l 3000</code> in terminal. Then open your PC's IP address on your phone browser (e.g. <code class="bg-amber-100 px-1 py-0.5 rounded font-mono">http://192.168.1.X:3000</code>).
+            </p>
+          </div>
+          <button onclick="closeModal('modal-mobile-app')" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg text-xs whitespace-nowrap">
+            Got It!
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-3 border border-slate-700 transition">
+    <i class="fa-solid fa-circle-check text-emerald-400 text-base" id="toast-icon"></i>
+    <span id="toast-msg">Operation successful</span>
+  </div>
+
+  <!-- Application Frontend Scripts -->
+  <script src="app.js"></script>
+  <script>
+    let activeReceiptTrx = null;
+
+    // Initialize UI on load
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+
+    function renderAll() {
+      renderRoleUI();
+      renderDashboardKPIs();
+      renderInventoryGrid();
+      renderRecentTransactions();
+      renderLedger();
+      renderApprovalsTray();
+      renderKhata();
+      renderPDCs();
+      renderReports();
+      runCalculator();
+    }
+
+    // Role Switching
+    function toggleRole() {
+      const store = window.mghStore;
+      store.currentRole = store.currentRole === 'CEO' ? 'Admin' : 'CEO';
+      renderRoleUI();
+      renderApprovalsTray();
+      renderDashboardKPIs();
+      showToast(`Switched view to ${store.currentRole === 'CEO' ? 'CEO (Executive Sign-Off Mode)' : 'Admin Staff Mode'}`);
+    }
+
+    function renderRoleUI() {
+      const store = window.mghStore;
+      const btn = document.getElementById('btn-toggle-role');
+      const label = document.getElementById('role-label');
+      const trayBadge = document.getElementById('ceo-tray-auth-badge');
+
+      if (store.currentRole === 'CEO') {
+        btn.className = 'flex items-center gap-1.5 text-xs font-bold px-2 py-0.5 rounded transition bg-amber-500 text-slate-950 hover:bg-amber-400';
+        label.innerText = 'CEO View (Full Approvals)';
+        if (trayBadge) trayBadge.innerText = 'CEO Authorized (Sign-off Ready)';
+      } else {
+        btn.className = 'flex items-center gap-1.5 text-xs font-bold px-2 py-0.5 rounded transition bg-slate-700 text-slate-200 hover:bg-slate-600';
+        label.innerText = 'Admin / Staff View';
+        if (trayBadge) trayBadge.innerText = 'Staff View (Read Only)';
+      }
+    }
+
+    // Tab Switching
+    function switchTab(tabName) {
+      const tabs = ['dashboard', 'calculator', 'ledger', 'approvals', 'khata', 'pdc', 'reports'];
+      tabs.forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const tabBtn = document.getElementById(`tab-${t}`);
+        const mobBtn = document.getElementById(`mob-tab-${t}`);
+        if (view) view.classList.toggle('hidden', t !== tabName);
+        if (tabBtn) {
+          if (t === tabName) {
+            tabBtn.className = 'nav-tab active px-3.5 py-2 rounded-lg flex items-center gap-2 font-medium whitespace-nowrap';
+          } else {
+            tabBtn.className = 'nav-tab px-3.5 py-2 rounded-lg flex items-center gap-2 font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap';
+          }
+        }
+        if (mobBtn) {
+          if (t === tabName) {
+            mobBtn.className = 'flex flex-col items-center py-1 px-2 text-mgh-800 font-extrabold text-[10px]';
+          } else {
+            mobBtn.className = 'flex flex-col items-center py-1 px-2 text-slate-400 font-medium text-[10px]';
+          }
+        }
+      });
+      window.mghStore.activeTab = tabName;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tabName === 'calculator') runCalculator();
+    }
+
+    function openCalculatorTab() {
+      switchTab('calculator');
+    }
+
+    // Render KPIs
+    function renderDashboardKPIs() {
+      const store = window.mghStore;
+      const cash = store.getCashFlowSummary();
+      document.getElementById('kpi-cash-in').innerText = MghCrmStore.formatPKR(cash.liquidCashIn);
+      document.getElementById('kpi-cash-out').innerText = MghCrmStore.formatPKR(cash.liquidCashOut);
+      document.getElementById('kpi-net-cash').innerText = MghCrmStore.formatPKR(cash.netCashBalance);
+      document.getElementById('kpi-pdc-pending').innerText = MghCrmStore.formatPKR(cash.pendingPdcAmount);
+
+      // Pending CEO count
+      const pendingCount = store.transactions.filter(t => t.approvalStatus === 'pending').length;
+      document.getElementById('badge-pending-count').innerText = pendingCount;
+      const mobBadge = document.getElementById('mob-badge-pending-count');
+      if (mobBadge) mobBadge.innerText = pendingCount;
+      const banner = document.getElementById('ceo-alert-banner');
+      if (pendingCount > 0) {
+        banner.classList.remove('hidden');
+        document.getElementById('banner-pending-text').innerText = `${pendingCount} File Issuance(s) Awaiting Your Executive Sign-Off`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    // Render 7 Categories Inventory
+    function renderInventoryGrid() {
+      const store = window.mghStore;
+      const inv = store.getInventory();
+      const container = document.getElementById('inventory-grid');
+      container.innerHTML = '';
+
+      for (const cat in inv) {
+        const item = inv[cat];
+        const rate = store.rates[cat];
+        const card = document.createElement('div');
+        card.className = 'bg-slate-50/70 border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:border-emerald-300 transition';
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-start mb-1">
+              <h4 class="font-bold text-xs text-slate-800">${cat}</h4>
+              <span class="text-[10px] font-bold text-mgh-800 bg-emerald-100 px-1.5 py-0.5 rounded">Daily Rate</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-500 mb-3">${MghCrmStore.formatPKR(rate)}</div>
+            <div class="flex items-baseline justify-between">
+              <span class="text-xs text-slate-400 font-medium">Available Stock:</span>
+              <span class="text-2xl font-extrabold ${item.available > 5 ? 'text-emerald-700' : 'text-amber-600'} font-heading">${item.available}</span>
+            </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-200/80 grid grid-cols-3 text-[10px] text-slate-500">
+            <div><span class="block text-slate-400">Total In</span><strong>${item.in}</strong></div>
+            <div><span class="block text-slate-400">Issued</span><strong>${item.outApproved}</strong></div>
+            <div><span class="block text-amber-600">Reserved</span><strong class="text-amber-700">${item.outPending}</strong></div>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+    }
+
+    // Recent Transactions
+    function renderRecentTransactions() {
+      const store = window.mghStore;
+      const tbody = document.getElementById('recent-ledger-tbody');
+      tbody.innerHTML = '';
+      const recent = store.transactions.slice(0, 5);
+
+      recent.forEach(t => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/60';
+        tr.innerHTML = `
+          <td class="py-2.5 font-medium text-slate-700">
+            <span class="font-bold block">${t.id}</span>
+            <span class="text-[10px] text-slate-400">${new Date(t.date).toLocaleDateString('en-GB')}</span>
+          </td>
+          <td class="py-2.5 font-semibold text-slate-800">${t.dealerName}</td>
+          <td class="py-2.5">
+            <span class="font-medium">${t.quantity}x ${t.category}</span>
+            <span class="block text-[10px] ${t.type === 'intake' ? 'text-emerald-600 font-bold' : t.type === 'issuance' ? 'text-amber-700 font-bold' : 'text-purple-600 font-bold'} uppercase">${t.type}</span>
+          </td>
+          <td class="py-2.5 font-bold text-slate-900">${MghCrmStore.formatPKR(t.totalValue)}</td>
+          <td class="py-2.5">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+              t.approvalStatus === 'approved' ? 'bg-emerald-100 text-emerald-800' :
+              t.approvalStatus === 'pending' ? 'bg-amber-100 text-amber-800 animate-pulse' : 'bg-rose-100 text-rose-800'
+            }">${t.approvalStatus.toUpperCase()}</span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Master Ledger
+    function renderLedger() {
+      const store = window.mghStore;
+      const tbody = document.getElementById('master-ledger-tbody');
+      tbody.innerHTML = '';
+
+      const search = (document.getElementById('filter-search')?.value || '').toLowerCase();
+      const type = document.getElementById('filter-type')?.value || 'all';
+      const cat = document.getElementById('filter-category')?.value || 'all';
+      const status = document.getElementById('filter-status')?.value || 'all';
+
+      const filtered = store.transactions.filter(t => {
+        if (type !== 'all' && t.type !== type) return false;
+        if (cat !== 'all' && t.category !== cat) return false;
+        if (status !== 'all' && t.approvalStatus !== status) return false;
+        if (search) {
+          const sMatch = (t.dealerName + ' ' + t.id + ' ' + (t.serials ? t.serials.join(' ') : '')).toLowerCase();
+          if (!sMatch.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center py-8 text-slate-400">No transactions match your search filter.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(t => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition';
+        const serialsDisplay = (t.serials && t.serials.length) ? t.serials.slice(0, 3).join(', ') + (t.serials.length > 3 ? ` +${t.serials.length - 3} more` : '') : '—';
+        
+        tr.innerHTML = `
+          <td class="p-3">
+            <strong class="text-slate-800 block">${t.id}</strong>
+            <span class="text-[10px] text-slate-400">${new Date(t.date).toLocaleString('en-PK', { dateStyle: 'short', timeStyle: 'short' })}</span>
+          </td>
+          <td class="p-3">
+            <span class="font-bold text-slate-800 block">${t.dealerName}</span>
+            <span class="text-[10px] text-slate-500">${t.contact}</span>
+          </td>
+          <td class="p-3">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+              t.type === 'intake' ? 'bg-emerald-100 text-emerald-800' :
+              t.type === 'issuance' ? 'bg-amber-100 text-amber-800' : 'bg-purple-100 text-purple-800'
+            } uppercase">${t.type}</span>
+          </td>
+          <td class="p-3 font-semibold text-slate-700">${t.quantity}x ${t.category}</td>
+          <td class="p-3 font-medium text-slate-600">${MghCrmStore.formatPKR(t.rateApplied)}</td>
+          <td class="p-3 font-extrabold text-slate-900">${MghCrmStore.formatPKR(t.totalValue)}</td>
+          <td class="p-3">
+            <span class="font-semibold block text-slate-700">${t.paymentMode}</span>
+            <span class="text-[10px] text-slate-500">Recv: ${MghCrmStore.formatPKR(t.cashReceived)}</span>
+          </td>
+          <td class="p-3 font-mono text-[11px] text-slate-600">${serialsDisplay}</td>
+          <td class="p-3">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+              t.approvalStatus === 'approved' ? 'bg-emerald-100 text-emerald-800' :
+              t.approvalStatus === 'pending' ? 'bg-amber-100 text-amber-800 animate-pulse' : 'bg-rose-100 text-rose-800'
+            }">${t.approvalStatus.toUpperCase()}</span>
+          </td>
+          <td class="p-3 text-right">
+            <button onclick="openReceiptModal('${t.id}')" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded text-xs font-semibold" title="WhatsApp Receipt">
+              <i class="fa-brands fa-whatsapp"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Approvals Tray
+    function renderApprovalsTray() {
+      const store = window.mghStore;
+      const container = document.getElementById('approvals-tray-content');
+      container.innerHTML = '';
+
+      const pending = store.transactions.filter(t => t.approvalStatus === 'pending');
+
+      if (pending.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 bg-slate-50 rounded-xl border border-slate-200">
+            <i class="fa-solid fa-circle-check text-emerald-500 text-3xl mb-2"></i>
+            <h4 class="font-bold text-slate-800 text-sm">All File Issuances Cleared</h4>
+            <p class="text-xs text-slate-400 mt-1">There are no pending file issuance requests waiting for CEO approval.</p>
+          </div>
+        `;
+        return;
+      }
+
+      pending.forEach(t => {
+        const item = document.createElement('div');
+        item.className = 'p-5 bg-amber-50/40 rounded-xl border border-amber-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4';
+        item.innerHTML = `
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded">${t.id}</span>
+              <span class="text-xs text-slate-500">${new Date(t.date).toLocaleString('en-PK')}</span>
+              <span class="text-[10px] uppercase font-bold text-rose-700 bg-rose-100 px-1.5 py-0.5 rounded">Security Gate Locked</span>
+            </div>
+            <h4 class="font-bold text-slate-900 text-sm">Dealer: ${t.dealerName} (${t.contact})</h4>
+            <div class="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+              <span><strong>Category:</strong> ${t.quantity}x ${t.category}</span>
+              <span><strong>Locked Rate:</strong> ${MghCrmStore.formatPKR(t.rateApplied)}</span>
+              <span><strong>Valuation:</strong> ${MghCrmStore.formatPKR(t.totalValue)}</span>
+              <span><strong>Payment:</strong> ${t.paymentMode}</span>
+            </div>
+            <div class="text-xs font-mono text-slate-500 mt-1">
+              <strong>Serials to Issue:</strong> ${(t.serials && t.serials.length) ? t.serials.join(', ') : 'Not assigned'}
+            </div>
+            <div class="text-[11px] text-slate-500 italic">Notes: ${t.remarks || 'None'}</div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+            <button onclick="sendCeoAlertWhatsApp('${t.id}')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5" title="Send WhatsApp alert to CEO phone">
+              <i class="fa-brands fa-whatsapp text-emerald-400"></i> Alert CEO
+            </button>
+            <button onclick="handleApprovalAction('${t.id}', 'reject')" class="px-3.5 py-2 bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold rounded-lg text-xs transition">
+              Reject
+            </button>
+            <button onclick="handleApprovalAction('${t.id}', 'approve')" class="px-4 py-2 bg-mgh-700 hover:bg-mgh-800 text-white font-bold rounded-lg text-xs shadow transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-stamp text-amber-300"></i> Approve & Release File
+            </button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function handleApprovalAction(trxId, action) {
+      const store = window.mghStore;
+      if (store.currentRole !== 'CEO') {
+        alert('Permission Denied: Only the CEO can approve or reject file issuances.');
+        return;
+      }
+
+      let reason = '';
+      if (action === 'reject') {
+        reason = prompt('Please enter rejection remark for dealer record:');
+        if (reason === null) return;
+      }
+
+      store.processApproval(trxId, action, reason);
+      renderAll();
+      showToast(action === 'approve' ? `Transaction ${trxId} Approved & Physical Files Released!` : `Transaction ${trxId} Rejected.`);
+    }
+
+    // Dealer Khata
+    function renderKhata() {
+      const store = window.mghStore;
+      const container = document.getElementById('khata-cards-grid');
+      container.innerHTML = '';
+
+      const query = (document.getElementById('khata-search')?.value || '').toLowerCase();
+
+      store.dealers.forEach(dealer => {
+        if (query && !dealer.name.toLowerCase().includes(query)) return;
+
+        const khata = store.getDealerKhata(dealer.name);
+        const card = document.createElement('div');
+        card.className = 'bg-slate-50 rounded-xl p-5 border border-slate-200 flex flex-col justify-between hover:border-slate-300 transition';
+        
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">${dealer.name}</h4>
+                <span class="text-xs text-slate-500">${dealer.representative} • ${dealer.phone}</span>
+              </div>
+              <span class="text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded">${dealer.city}</span>
+            </div>
+
+            <div class="mt-4 space-y-2 text-xs">
+              <div class="flex justify-between text-slate-600">
+                <span>Files Submitted (In):</span>
+                <strong class="text-slate-800">${khata.totalFilesSubmitted}</strong>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>Files Received (Issued):</span>
+                <strong class="text-slate-800">${khata.totalFilesReceived}</strong>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>Pending Clearances:</span>
+                <strong class="text-amber-700">${khata.pendingApprovals}</strong>
+              </div>
+              <div class="border-t border-slate-200 pt-2 flex justify-between font-bold text-slate-900">
+                <span>Net Cash Balance:</span>
+                <span class="${khata.netCashBalance >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${MghCrmStore.formatPKR(khata.netCashBalance)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-200 flex gap-2">
+            <button onclick="filterLedgerByDealer('${dealer.name}')" class="flex-1 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold">
+              View History
+            </button>
+            <button onclick="shareKhataStatementWhatsApp('${dealer.name}')" class="py-1.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold" title="Send WhatsApp Khata Statement">
+              <i class="fa-brands fa-whatsapp"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function filterLedgerByDealer(dealerName) {
+      switchTab('ledger');
+      const searchInput = document.getElementById('filter-search');
+      if (searchInput) {
+        searchInput.value = dealerName;
+        renderLedger();
+      }
+    }
+
+    // PDCs
+    function renderPDCs() {
+      const store = window.mghStore;
+      const tbody = document.getElementById('pdc-tbody');
+      tbody.innerHTML = '';
+
+      store.pdcs.forEach(pdc => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="p-3 font-mono font-bold text-slate-800">${pdc.checkNumber}</td>
+          <td class="p-3 font-medium text-slate-700">${pdc.bankName}</td>
+          <td class="p-3 font-semibold text-slate-800">${pdc.dealerName}</td>
+          <td class="p-3 font-extrabold text-slate-900">${MghCrmStore.formatPKR(pdc.amount)}</td>
+          <td class="p-3 text-slate-500">${pdc.issueDate}</td>
+          <td class="p-3 font-bold ${new Date(pdc.maturityDate) < new Date() && pdc.status === 'pending' ? 'text-rose-600' : 'text-slate-800'}">${pdc.maturityDate}</td>
+          <td class="p-3">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+              pdc.status === 'cleared' ? 'bg-emerald-100 text-emerald-800' :
+              pdc.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
+            }">${pdc.status.toUpperCase()}</span>
+          </td>
+          <td class="p-3 text-right">
+            ${pdc.status === 'pending' ? `
+              <button onclick="markPdcCleared('${pdc.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold mr-1">
+                Clear Check
+              </button>
+              <button onclick="markPdcBounced('${pdc.id}')" class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded text-xs font-bold">
+                Bounce
+              </button>
+            ` : `<span class="text-[11px] text-slate-400">Reconciled</span>`}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function markPdcCleared(pdcId) {
+      window.mghStore.updatePdcStatus(pdcId, 'cleared');
+      renderAll();
+      showToast('PDC Cleared! Funds successfully moved to Liquid Cash In.');
+    }
+
+    function markPdcBounced(pdcId) {
+      window.mghStore.updatePdcStatus(pdcId, 'bounced');
+      renderAll();
+      showToast('PDC Marked as Bounced.', true);
+    }
+
+    // Reports Table
+    function renderReports() {
+      const store = window.mghStore;
+      const tbody = document.getElementById('report-stock-tbody');
+      tbody.innerHTML = '';
+      const inv = store.getInventory();
+
+      for (const cat in inv) {
+        const item = inv[cat];
+        const rate = store.rates[cat];
+        const valuation = item.available * rate;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="p-3 font-bold text-slate-800">${cat}</td>
+          <td class="p-3 font-mono text-slate-700">${MghCrmStore.formatPKR(rate)}</td>
+          <td class="p-3 text-slate-600">${item.base}</td>
+          <td class="p-3 text-emerald-700 font-semibold">+${item.in}</td>
+          <td class="p-3 text-slate-700">-${item.outApproved}</td>
+          <td class="p-3 text-amber-600 font-semibold">${item.outPending}</td>
+          <td class="p-3 font-extrabold text-slate-900">${item.available}</td>
+          <td class="p-3 font-extrabold text-mgh-800 font-heading">${MghCrmStore.formatPKR(valuation)}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    // Calculator Engine
+    function runCalculator() {
+      const store = window.mghStore;
+      const inCat = document.getElementById('calc-in-cat').value;
+      const inQty = Number(document.getElementById('calc-in-qty').value) || 0;
+      const outCat = document.getElementById('calc-out-cat').value;
+      const outQty = Number(document.getElementById('calc-out-qty').value) || 0;
+
+      const inRate = store.rates[inCat] || 0;
+      const outRate = store.rates[outCat] || 0;
+
+      const totalIn = inQty * inRate;
+      const totalOut = outQty * outRate;
+
+      document.getElementById('calc-in-rate').innerText = MghCrmStore.formatPKR(inRate);
+      document.getElementById('calc-in-total').innerText = MghCrmStore.formatPKR(totalIn);
+      document.getElementById('calc-out-rate').innerText = MghCrmStore.formatPKR(outRate);
+      document.getElementById('calc-out-total').innerText = MghCrmStore.formatPKR(totalOut);
+
+      const diff = totalIn - totalOut;
+      const resultTitle = document.getElementById('calc-result-title');
+      const resultExpl = document.getElementById('calc-result-explanation');
+      const resultRatio = document.getElementById('calc-result-ratio');
+
+      if (diff > 0) {
+        resultTitle.innerText = `Office Pays Dealer: ${MghCrmStore.formatPKR(diff)}`;
+        resultTitle.className = 'text-2xl font-extrabold font-heading mt-1 text-emerald-400';
+        resultExpl.innerText = `Submitted ${inQty}x ${inCat} (${MghCrmStore.formatPKR(totalIn)}) exceeds target ${outQty}x ${outCat} (${MghCrmStore.formatPKR(totalOut)}). Office disburses PKR ${diff.toLocaleString()} to settle the trade.`;
+      } else if (diff < 0) {
+        const absDiff = Math.abs(diff);
+        resultTitle.innerText = `Dealer Pays Office: ${MghCrmStore.formatPKR(absDiff)}`;
+        resultTitle.className = 'text-2xl font-extrabold font-heading mt-1 text-amber-400';
+        resultExpl.innerText = `Submitted ${inQty}x ${inCat} (${MghCrmStore.formatPKR(totalIn)}) is less than target ${outQty}x ${outCat} (${MghCrmStore.formatPKR(totalOut)}). Dealer must provide cash difference of PKR ${absDiff.toLocaleString()}.`;
+      } else {
+        resultTitle.innerText = `Exact Value Exchange (Zero Cash Difference)`;
+        resultTitle.className = 'text-2xl font-extrabold font-heading mt-1 text-white';
+        resultExpl.innerText = `Both file sets match perfectly at current daily market rates. No cash settlement required.`;
+      }
+
+      if (inRate > 0) {
+        const ratio = (outRate / inRate).toFixed(2);
+        resultRatio.innerText = `${ratio} ${inCat} per 1x ${outCat}`;
+      }
+    }
+
+    function applyTradeToNewTransaction() {
+      const inCat = document.getElementById('calc-in-cat').value;
+      const inQty = Number(document.getElementById('calc-in-qty').value);
+      const outCat = document.getElementById('calc-out-cat').value;
+      const outQty = Number(document.getElementById('calc-out-qty').value);
+
+      openNewTransactionModal();
+      // Set to exchange
+      document.querySelector('input[name="trxType"][value="exchange"]').checked = true;
+      toggleTrxTypeFields();
+
+      document.getElementById('trx-category').value = outCat;
+      document.getElementById('trx-qty').value = outQty;
+      updateTrxRatePreview();
+
+      const inTotal = inQty * (window.mghStore.rates[inCat] || 0);
+      const outTotal = outQty * (window.mghStore.rates[outCat] || 0);
+      const diff = inTotal - outTotal;
+
+      if (diff > 0) {
+        document.getElementById('trx-cash-out').value = diff;
+        document.getElementById('trx-cash-in').value = 0;
+      } else if (diff < 0) {
+        document.getElementById('trx-cash-in').value = Math.abs(diff);
+        document.getElementById('trx-cash-out').value = 0;
+      }
+
+      document.getElementById('trx-remarks').value = `Exchange trade: ${inQty}x ${inCat} submitted for ${outQty}x ${outCat}. Difference settled.`;
+    }
+
+    // New Transaction Handlers
+    function openNewTransactionModal() {
+      document.getElementById('form-transaction').reset();
+      document.querySelector('input[name="trxType"][value="intake"]').checked = true;
+      toggleTrxTypeFields();
+      updateTrxRatePreview();
+      validateSerialsInput();
+      document.getElementById('modal-transaction').classList.remove('hidden');
+    }
+
+    function toggleTrxTypeFields() {
+      const type = document.querySelector('input[name="trxType"]:checked').value;
+      // You can customize labels or helpers if needed
+    }
+
+    function togglePdcFields() {
+      const mode = document.getElementById('trx-payment-mode').value;
+      const pdcBox = document.getElementById('pdc-extra-fields');
+      if (mode === 'Check/PDC') {
+        pdcBox.classList.remove('hidden');
+      } else {
+        pdcBox.classList.add('hidden');
+      }
+    }
+
+    function updateTrxRatePreview() {
+      const cat = document.getElementById('trx-category').value;
+      const qty = Number(document.getElementById('trx-qty').value) || 0;
+      const rate = window.mghStore.rates[cat] || 0;
+      const total = qty * rate;
+      document.getElementById('trx-total-val').innerText = MghCrmStore.formatPKR(total);
+    }
+
+    function validateSerialsInput() {
+      const raw = document.getElementById('trx-serials').value;
+      const serials = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+      const errorBox = document.getElementById('serial-error-box');
+      const errorText = document.getElementById('serial-error-text');
+      const submitBtn = document.getElementById('btn-submit-trx');
+
+      if (!serials.length) {
+        errorBox.classList.add('hidden');
+        submitBtn.disabled = false;
+        return;
+      }
+
+      const res = window.mghStore.checkSerialDuplicates(serials);
+      if (res.hasDuplicate) {
+        errorBox.classList.remove('hidden');
+        errorText.innerText = `DUPLICATE GUARD TRIGGERED: Serial "${res.duplicates[0].serial}" ${res.duplicates[0].reason}`;
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        errorBox.classList.add('hidden');
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function handleTransactionSubmit(e) {
+      e.preventDefault();
+      const store = window.mghStore;
+
+      const type = document.querySelector('input[name="trxType"]:checked').value;
+      const dealer = document.getElementById('trx-dealer').value.trim();
+      const contact = document.getElementById('trx-contact').value.trim();
+      const category = document.getElementById('trx-category').value;
+      const quantity = Number(document.getElementById('trx-qty').value);
+      const serialsRaw = document.getElementById('trx-serials').value;
+      const serials = serialsRaw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+      const paymentMode = document.getElementById('trx-payment-mode').value;
+      const cashReceived = Number(document.getElementById('trx-cash-in').value) || 0;
+      const cashPaid = Number(document.getElementById('trx-cash-out').value) || 0;
+      const remarks = document.getElementById('trx-remarks').value.trim();
+      const checkNumber = document.getElementById('trx-check-num').value.trim();
+      const maturityDate = document.getElementById('trx-check-date').value;
+
+      // Duplicate check again
+      const dupCheck = store.checkSerialDuplicates(serials);
+      if (dupCheck.hasDuplicate) {
+        alert(`Cannot submit: Serial "${dupCheck.duplicates[0].serial}" is already registered!`);
+        return;
+      }
+
+      const newTrx = store.addTransaction({
+        type,
+        dealerName: dealer,
+        contact,
+        category,
+        quantity,
+        serials,
+        paymentMode,
+        cashReceived,
+        cashPaid,
+        remarks,
+        checkNumber,
+        maturityDate
+      });
+
+      closeModal('modal-transaction');
+      renderAll();
+
+      if (newTrx.approvalStatus === 'pending') {
+        showToast(`Transaction ${newTrx.id} logged! Pending CEO Approval before physical files can be issued.`);
+      } else {
+        showToast(`Transaction ${newTrx.id} committed to ledger successfully!`);
+      }
+    }
+
+    // Daily Rate Modal
+    function openRateModal() {
+      const store = window.mghStore;
+      const container = document.getElementById('rate-inputs-container');
+      container.innerHTML = '';
+
+      for (const cat in store.rates) {
+        const val = store.rates[cat];
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between gap-3 bg-slate-50 p-2.5 rounded-lg border border-slate-200';
+        div.innerHTML = `
+          <label class="font-bold text-slate-700 w-1/2">${cat}</label>
+          <div class="flex items-center gap-1 w-1/2">
+            <span class="text-slate-400 font-semibold">PKR</span>
+            <input type="number" id="rate-input-${cat.replace(/\s+/g, '-')}" value="${val}" class="w-full bg-white border border-slate-300 rounded p-1.5 font-bold text-slate-800 text-right focus:outline-none">
+          </div>
+        `;
+        container.appendChild(div);
+      }
+
+      document.getElementById('modal-rates').classList.remove('hidden');
+    }
+
+    function saveUpdatedRates() {
+      const store = window.mghStore;
+      const newRates = {};
+      for (const cat in store.rates) {
+        const input = document.getElementById(`rate-input-${cat.replace(/\s+/g, '-')}`);
+        if (input) newRates[cat] = Number(input.value);
+      }
+
+      store.updateRates(newRates, store.currentRole);
+      closeModal('modal-rates');
+      renderAll();
+      showToast('Daily market rates updated & locked for new entries!');
+    }
+
+    // Receipt Modal
+    function openReceiptModal(trxId) {
+      const store = window.mghStore;
+      const trx = store.transactions.find(t => t.id === trxId);
+      if (!trx) return;
+
+      activeReceiptTrx = trx;
+      const text = store.generateWhatsAppText(trx);
+      document.getElementById('receipt-text-preview').innerText = text;
+      document.getElementById('modal-receipt').classList.remove('hidden');
+    }
+
+    function copyReceiptText() {
+      if (!activeReceiptTrx) return;
+      const text = window.mghStore.generateWhatsAppText(activeReceiptTrx);
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Receipt text copied to clipboard!');
+      });
+    }
+
+    function sendReceiptToWhatsApp() {
+      if (!activeReceiptTrx) return;
+      const text = encodeURIComponent(window.mghStore.generateWhatsAppText(activeReceiptTrx));
+      const cleanPhone = (activeReceiptTrx.contact || '').replace(/[^0-9]/g, '');
+      const url = cleanPhone ? `https://wa.me/${cleanPhone}?text=${text}` : `https://wa.me/?text=${text}`;
+      window.open(url, '_blank');
+    }
+
+    function sendCeoAlertWhatsApp(trxId) {
+      const trx = window.mghStore.transactions.find(t => t.id === trxId);
+      if (!trx) return;
+      const text = encodeURIComponent(window.mghStore.generateCeoAlertText(trx));
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+
+    function shareKhataStatementWhatsApp(dealerName) {
+      const store = window.mghStore;
+      const khata = store.getDealerKhata(dealerName);
+      const text = encodeURIComponent(`🏛️ *MANGLA GREEN HOUSING - DEALER KHATA STATEMENT*
+Dealer: *${dealerName}*
+Date: ${new Date().toLocaleDateString('en-PK')}
+----------------------------------------
+• Total Files Submitted: ${khata.totalFilesSubmitted}
+• Total Files Issued: ${khata.totalFilesReceived}
+• Pending Approvals: ${khata.pendingApprovals}
+• Running Net Cash Balance: ${MghCrmStore.formatPKR(khata.netCashBalance)}
+----------------------------------------
+_MGH Official Accounting Department_`);
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+
+    // Excel Export using SheetJS
+    function exportLedgerToExcel() {
+      const store = window.mghStore;
+      const rows = store.transactions.map(t => ({
+        'Trx ID': t.id,
+        'Date': new Date(t.date).toLocaleDateString('en-GB'),
+        'Dealer Name': t.dealerName,
+        'Contact': t.contact,
+        'Type': t.type.toUpperCase(),
+        'Category': t.category,
+        'Quantity': t.quantity,
+        'Daily Locked Rate': t.rateApplied,
+        'Total Valuation': t.totalValue,
+        'Payment Mode': t.paymentMode,
+        'Cash Received': t.cashReceived,
+        'Cash Paid': t.cashPaid,
+        'Serials': (t.serials || []).join(', '),
+        'Approval Status': t.approvalStatus.toUpperCase(),
+        'Approved By': t.approvedBy || 'Pending',
+        'Remarks': t.remarks || ''
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Master_Ledger");
+      XLSX.writeFile(wb, `MGH_Ledger_Export_${new Date().toISOString().split('T')[0]}.xlsx`);
+      showToast('Master Ledger exported to Excel (.xlsx)!');
+    }
+
+    function exportFullWorkbookExcel() {
+      const store = window.mghStore;
+      const wb = XLSX.utils.book_new();
+
+      // Sheet 1: Ledger
+      const rowsLedger = store.transactions.map(t => ({
+        'Trx ID': t.id,
+        'Date': new Date(t.date).toLocaleDateString('en-GB'),
+        'Dealer Name': t.dealerName,
+        'Contact': t.contact,
+        'Type': t.type.toUpperCase(),
+        'Category': t.category,
+        'Quantity': t.quantity,
+        'Rate': t.rateApplied,
+        'Total Value': t.totalValue,
+        'Payment Mode': t.paymentMode,
+        'Cash Recv': t.cashReceived,
+        'Cash Paid': t.cashPaid,
+        'Serials': (t.serials || []).join(', '),
+        'Status': t.approvalStatus.toUpperCase()
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rowsLedger), "Transactions");
+
+      // Sheet 2: Inventory
+      const inv = store.getInventory();
+      const rowsInv = [];
+      for (const cat in inv) {
+        rowsInv.push({
+          'Category': cat,
+          'Daily Locked Rate': store.rates[cat],
+          'Base Stock': inv[cat].base,
+          'Total In': inv[cat].in,
+          'Issued (Out)': inv[cat].outApproved,
+          'Reserved (Pending)': inv[cat].outPending,
+          'Available Inventory': inv[cat].available,
+          'Asset Value': inv[cat].available * store.rates[cat]
+        });
+      }
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rowsInv), "Physical_Stock");
+
+      // Sheet 3: Dealer Khata
+      const rowsKhata = store.dealers.map(d => {
+        const k = store.getDealerKhata(d.name);
+        return {
+          'Dealer Name': d.name,
+          'City': d.city,
+          'Contact': d.phone,
+          'Files In': k.totalFilesSubmitted,
+          'Files Out': k.totalFilesReceived,
+          'Pending Commitments': k.pendingApprovals,
+          'Net Cash Balance': k.netCashBalance
+        };
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rowsKhata), "Dealer_Khata");
+
+      // Sheet 4: PDCs
+      const rowsPdc = store.pdcs.map(p => ({
+        'Check #': p.checkNumber,
+        'Bank': p.bankName,
+        'Dealer': p.dealerName,
+        'Amount': p.amount,
+        'Maturity': p.maturityDate,
+        'Status': p.status.toUpperCase()
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rowsPdc), "PDC_Checks");
+
+      XLSX.writeFile(wb, `MGH_Full_Executive_Report_${new Date().toISOString().split('T')[0]}.xlsx`);
+      showToast('Comprehensive Multi-Sheet Workbook Exported!');
+    }
+
+    // Modal Helpers
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('modal-settings').classList.remove('hidden');
+    }
+
+    function openMobileAppModal() {
+      document.getElementById('modal-mobile-app').classList.remove('hidden');
+    }
+
+    // PWA & Service Worker Registration
+    let deferredPwaPrompt = null;
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').then(reg => {
+          console.log('MGH ServiceWorker registered successfully:', reg.scope);
+        }).catch(err => {
+          console.log('MGH ServiceWorker registration skipped/failed:', err);
+        });
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      const btn = document.getElementById('btn-pwa-install');
+      if (btn) {
+        btn.classList.add('pulse-attention');
+      }
+    });
+
+    function triggerPwaInstall() {
+      if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        deferredPwaPrompt.userChoice.then((choiceResult) => {
+          if (choiceResult.outcome === 'accepted') {
+            showToast('MGH CRM installed successfully onto your device!');
+          }
+          deferredPwaPrompt = null;
+        });
+      } else {
+        alert('To install on your phone:\n\n• On Android (Chrome): Tap the 3 dots (⋮) at top-right -> Tap "Install app" or "Add to Home screen".\n\n• On iPhone (Safari): Tap the Share button at bottom -> Tap "Add to Home Screen".');
+      }
+    }
+
+    function exportDataBackup() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(localStorage.getItem(window.mghStore.storageKey));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `mgh_crm_backup_${new Date().toISOString().split('T')[0]}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+      showToast('JSON Backup downloaded.');
+    }
+
+    function resetAllDemoData() {
+      if (confirm('Are you sure you want to reset demo data back to default?')) {
+        window.mghStore.resetToDefault();
+        closeModal('modal-settings');
+        renderAll();
+        showToast('Demo data reset to factory state.');
+      }
+    }
+
+    // Toast
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-msg');
+      const icon = document.getElementById('toast-icon');
+
+      text.innerText = msg;
+      if (isError) {
+        icon.className = 'fa-solid fa-triangle-exclamation text-rose-400 text-base';
+      } else {
+        icon.className = 'fa-solid fa-circle-check text-emerald-400 text-base';
+      }
+
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3500);
+    }
+  </script>
+</body>
+</html>

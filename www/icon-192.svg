@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <defs>
+    <linearGradient id="bgGrad192" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#022c22"/>
+      <stop offset="50%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="goldGrad192" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="192" height="192" rx="42" fill="url(#bgGrad192)"/>
+  <rect x="6" y="6" width="180" height="180" rx="36" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+
+  <!-- Shield -->
+  <g transform="translate(48, 22) scale(0.24)">
+    <path d="M200 20 L350 70 L350 240 Q350 360 200 410 Q50 360 50 240 L50 70 Z" fill="url(#goldGrad192)" stroke="#b45309" stroke-width="10"/>
+    <path d="M200 45 L325 90 L325 230 Q325 335 200 380 Q75 335 75 230 L75 90 Z" fill="#064e3b"/>
+    <path d="M150 310 L150 170 L200 120 L250 170 L250 310 Z" fill="url(#goldGrad192)"/>
+  </g>
+
+  <text x="96" y="152" text-anchor="middle" font-family="'Outfit', sans-serif" font-weight="900" font-size="20" fill="#ffffff" letter-spacing="1">ANNGAN CRM</text>
+  <text x="96" y="172" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="9" fill="#fbbf24" letter-spacing="1">FILE LEDGER</text>
+</svg>

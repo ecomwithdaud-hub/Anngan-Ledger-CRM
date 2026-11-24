@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#022c22"/>
+      <stop offset="50%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Background Rounded App Square -->
+  <rect width="512" height="512" rx="115" fill="url(#bgGrad)"/>
+  <rect x="16" y="16" width="480" height="480" rx="99" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="4"/>
+
+  <!-- Gold Shield Badge -->
+  <g filter="url(#shadow)" transform="translate(106, 70) scale(0.6)">
+    <!-- Shield Outline -->
+    <path d="M250 20 L450 90 L450 290 Q450 440 250 490 Q50 440 50 290 L50 90 Z" fill="url(#goldGrad)" stroke="#b45309" stroke-width="12"/>
+    <path d="M250 50 L420 110 L420 280 Q420 410 250 455 Q80 410 80 280 L80 110 Z" fill="#064e3b"/>
+
+    <!-- Building Tower Graphic -->
+    <path d="M190 380 L190 200 L250 140 L310 200 L310 380 Z" fill="url(#goldGrad)"/>
+    <rect x="215" y="230" width="20" height="25" rx="3" fill="#064e3b"/>
+    <rect x="265" y="230" width="20" height="25" rx="3" fill="#064e3b"/>
+    <rect x="215" y="280" width="20" height="25" rx="3" fill="#064e3b"/>
+    <rect x="265" y="280" width="20" height="25" rx="3" fill="#064e3b"/>
+    <rect x="235" y="330" width="30" height="50" rx="3" fill="#064e3b"/>
+  </g>
+
+  <!-- Brand Text -->
+  <text x="256" y="420" text-anchor="middle" font-family="'Outfit', 'Plus Jakarta Sans', Arial, sans-serif" font-weight="900" font-size="52" fill="#ffffff" letter-spacing="3">ANNGAN CRM</text>
+  <text x="256" y="460" text-anchor="middle" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="700" font-size="20" fill="#fbbf24" letter-spacing="2">FILE LEDGER &amp; CASH FLOW</text>
+</svg>
