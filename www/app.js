@@ -105,10 +105,10 @@ const DEFAULT_TRANSACTIONS = [
     quantity: 2,
     rateApplied: 2350000,
     totalValue: 4700000,
-    paymentMode: 'Check/PDC',
-    cashReceived: 0,
+    paymentMode: 'Online Transfer',
+    cashReceived: 4700000,
     cashPaid: 0,
-    remarks: 'Pending check clearance (Meezan Bank Chk #881293)',
+    remarks: 'Online Bank Transfer receipt submitted, awaiting CEO approval',
     serials: ['MGH-10M-501', 'MGH-10M-502'],
     approvalStatus: 'pending',
     approvedBy: null,
@@ -135,53 +135,10 @@ const DEFAULT_TRANSACTIONS = [
   }
 ];
 
-const DEFAULT_PDCS = [
-  {
-    id: 'PDC-101',
-    checkNumber: 'MCB-992140',
-    bankName: 'Muslim Commercial Bank (MCB)',
-    dealerName: 'Al-Madina Real Estate',
-    contact: '+923005123456',
-    amount: 1500000,
-    issueDate: '2026-11-15',
-    maturityDate: '2026-11-25',
-    status: 'pending',
-    linkedTrxId: 'TRX-2026-0790',
-    remarks: 'Remaining balance for 1 Kanal issuance'
-  },
-  {
-    id: 'PDC-102',
-    checkNumber: 'HBL-455201',
-    bankName: 'Habib Bank Limited (HBL)',
-    dealerName: 'Mangla City Associates',
-    contact: '+923451122334',
-    amount: 2500000,
-    issueDate: '2026-11-20',
-    maturityDate: '2026-11-28',
-    status: 'pending',
-    linkedTrxId: 'TRX-2026-0804',
-    remarks: 'Post dated security check for 10 Marla files'
-  },
-  {
-    id: 'PDC-103',
-    checkNumber: 'BAHL-771239',
-    bankName: 'Bank AL Habib',
-    dealerName: 'Chaudhry & Sons Builders',
-    contact: '+923218765432',
-    amount: 1200000,
-    issueDate: '2026-11-10',
-    maturityDate: '2026-11-22',
-    status: 'cleared',
-    linkedTrxId: 'TRX-2026-0785',
-    remarks: 'Cleared by branch manager on 22 Nov',
-    clearedAt: '2026-11-22T11:00:00'
-  }
-];
-
 // App State Management
 class MghCrmStore {
   constructor() {
-    this.storageKey = 'MGH_CRM_STATE_V1';
+    this.storageKey = 'ANNGAN_CRM_STATE_V2';
     this.currentRole = 'CEO'; // 'CEO' or 'Admin'
     this.activeTab = 'dashboard';
     this.loadState();
@@ -189,13 +146,19 @@ class MghCrmStore {
 
   loadState() {
     try {
-      const saved = localStorage.getItem(this.storageKey);
+      const saved = localStorage.getItem(this.storageKey) || localStorage.getItem('MGH_CRM_STATE_V1');
       if (saved) {
         const parsed = JSON.parse(saved);
         this.rates = parsed.rates || { ...DEFAULT_RATES };
         this.dealers = parsed.dealers || [...DEFAULT_DEALERS];
-        this.transactions = parsed.transactions || [...DEFAULT_TRANSACTIONS];
-        this.pdcs = parsed.pdcs || [...DEFAULT_PDCS];
+        this.transactions = (parsed.transactions || [...DEFAULT_TRANSACTIONS]).map(t => {
+          if (t.paymentMode === 'Check/PDC') {
+            t.paymentMode = 'Online Transfer';
+            t.cashReceived = t.cashReceived || t.totalValue || 0;
+            t.remarks = (t.remarks || '').replace(/check|pdc|cheque/gi, 'online transfer');
+          }
+          return t;
+        });
         this.initialStock = parsed.initialStock || { ...DEFAULT_INITIAL_STOCK };
         this.ceoPhone = parsed.ceoPhone || '+923005123456';
         this.firebaseConfig = parsed.firebaseConfig || null;
@@ -213,7 +176,6 @@ class MghCrmStore {
     this.rates = { ...DEFAULT_RATES };
     this.dealers = [...DEFAULT_DEALERS];
     this.transactions = [...DEFAULT_TRANSACTIONS];
-    this.pdcs = [...DEFAULT_PDCS];
     this.initialStock = { ...DEFAULT_INITIAL_STOCK };
     this.ceoPhone = '+923005123456';
     this.firebaseConfig = null;
@@ -229,7 +191,6 @@ class MghCrmStore {
       rates: this.rates,
       dealers: this.dealers,
       transactions: this.transactions,
-      pdcs: this.pdcs,
       initialStock: this.initialStock,
       ceoPhone: this.ceoPhone,
       firebaseConfig: this.firebaseConfig,
@@ -395,39 +356,35 @@ class MghCrmStore {
     return inv;
   }
 
-  // Calculate Cash Flow summary
+  // Calculate Cash Flow summary (Strictly Cash & Online)
   getCashFlowSummary() {
-    let liquidCashIn = 0;
+    let cashIn = 0;
+    let onlineIn = 0;
     let liquidCashOut = 0;
-    let pendingPdcAmount = 0;
-    let clearedPdcAmount = 0;
 
     this.transactions.forEach(trx => {
-      if (trx.paymentMode === 'Cash' || trx.paymentMode === 'Online Transfer') {
-        liquidCashIn += Number(trx.cashReceived || 0);
-        liquidCashOut += Number(trx.cashPaid || 0);
+      const rec = Number(trx.cashReceived || 0);
+      const paid = Number(trx.cashPaid || 0);
+      liquidCashOut += paid;
+
+      if (trx.paymentMode === 'Cash') {
+        cashIn += rec;
+      } else if (trx.paymentMode === 'Online Transfer' || trx.paymentMode === 'Online') {
+        onlineIn += rec;
+      } else {
+        cashIn += rec;
       }
     });
 
-    // PDCs
-    this.pdcs.forEach(pdc => {
-      if (pdc.status === 'pending') {
-        pendingPdcAmount += Number(pdc.amount || 0);
-      } else if (pdc.status === 'cleared') {
-        clearedPdcAmount += Number(pdc.amount || 0);
-      }
-    });
-
-    // Note: Cleared PDCs count into realized cash
-    const totalRealizedIn = liquidCashIn + clearedPdcAmount;
-    const netCashBalance = totalRealizedIn - liquidCashOut;
+    const liquidCashIn = cashIn + onlineIn;
+    const netCashBalance = liquidCashIn - liquidCashOut;
 
     return {
-      liquidCashIn: totalRealizedIn,
+      cashIn,
+      onlineIn,
+      liquidCashIn,
       liquidCashOut,
-      netCashBalance,
-      pendingPdcAmount,
-      clearedPdcAmount
+      netCashBalance
     };
   }
 
@@ -524,23 +481,6 @@ class MghCrmStore {
       approvedAt
     };
 
-    // If payment is check, register into PDC
-    if (trxData.paymentMode === 'Check/PDC' && trxData.checkNumber) {
-      this.pdcs.push({
-        id: `PDC-${Date.now().toString().slice(-4)}`,
-        checkNumber: trxData.checkNumber,
-        bankName: trxData.bankName || 'Specified Bank',
-        dealerName: trxData.dealerName,
-        contact: trxData.contact,
-        amount: Number(trxData.cashReceived || trxData.totalValue),
-        issueDate: new Date().toISOString().split('T')[0],
-        maturityDate: trxData.maturityDate || new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0],
-        status: 'pending',
-        linkedTrxId: newId,
-        remarks: trxData.remarks || 'Registered from transaction'
-      });
-    }
-
     this.transactions.unshift(transaction);
     this.saveState();
 
@@ -599,19 +539,6 @@ class MghCrmStore {
       });
       this.saveState();
     }
-  }
-
-  // Update PDC status
-  updatePdcStatus(pdcId, newStatus) {
-    const pdc = this.pdcs.find(p => p.id === pdcId);
-    if (!pdc) return false;
-
-    pdc.status = newStatus;
-    if (newStatus === 'cleared') {
-      pdc.clearedAt = new Date().toISOString();
-    }
-    this.saveState();
-    return true;
   }
 
   // Dealer Ledger Khata stats

@@ -125,9 +125,6 @@
         <button onclick="switchTab('khata')" id="tab-khata" class="nav-tab px-3.5 py-2 rounded-lg flex items-center gap-2 font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">
           <i class="fa-solid fa-book-bookmark"></i> Dealer Khata
         </button>
-        <button onclick="switchTab('pdc')" id="tab-pdc" class="nav-tab px-3.5 py-2 rounded-lg flex items-center gap-2 font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">
-          <i class="fa-solid fa-money-check-dollar"></i> PDC & Checks
-        </button>
         <button onclick="switchTab('reports')" id="tab-reports" class="nav-tab px-3.5 py-2 rounded-lg flex items-center gap-2 font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">
           <i class="fa-solid fa-file-excel text-emerald-600"></i> Saturday & Monthly Reports
         </button>
@@ -161,24 +158,38 @@
       
       <!-- Live Cash Flow Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Card 1: Liquid Cash In -->
+        <!-- Card 1: Cash in Hand (Physical) -->
         <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm relative overflow-hidden">
           <div class="flex justify-between items-start mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Liquid Cash In</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Cash in Hand (Physical)</span>
             <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">
-              <i class="fa-solid fa-arrow-down-left"></i>
+              <i class="fa-solid fa-money-bill-wave"></i>
             </span>
           </div>
-          <div class="text-2xl font-extrabold text-slate-900 font-heading" id="kpi-cash-in">PKR 0</div>
+          <div class="text-2xl font-extrabold text-slate-900 font-heading" id="kpi-cash-in-hand">PKR 0</div>
           <div class="mt-2 text-xs text-emerald-600 flex items-center gap-1 font-medium">
-            <i class="fa-solid fa-circle-check"></i> Realized cash & cleared PDCs
+            <i class="fa-solid fa-vault"></i> Physical office drawer receipts
           </div>
         </div>
 
-        <!-- Card 2: Cash Out -->
+        <!-- Card 2: Online Bank Transfers -->
         <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm relative overflow-hidden">
           <div class="flex justify-between items-start mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Cash Out</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Online Bank Transfers</span>
+            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-building-columns"></i>
+            </span>
+          </div>
+          <div class="text-2xl font-extrabold text-slate-900 font-heading" id="kpi-online-in">PKR 0</div>
+          <div class="mt-2 text-xs text-blue-600 flex items-center gap-1 font-medium">
+            <i class="fa-solid fa-receipt"></i> Digital banking & account receipts
+          </div>
+        </div>
+
+        <!-- Card 3: Total Outflow -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm relative overflow-hidden">
+          <div class="flex justify-between items-start mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Outflow (Paid Out)</span>
             <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center text-sm">
               <i class="fa-solid fa-arrow-up-right"></i>
             </span>
@@ -189,32 +200,17 @@
           </div>
         </div>
 
-        <!-- Card 3: Net Cash Balance -->
+        <!-- Card 4: Net Office Balance -->
         <div class="bg-white rounded-xl p-5 border border-emerald-200 shadow-sm bg-gradient-to-br from-white to-emerald-50/40 relative overflow-hidden">
           <div class="flex justify-between items-start mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-mgh-800">Net Office Cash Balance</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-mgh-800">Net Office Reserve</span>
             <span class="w-8 h-8 rounded-lg bg-mgh-700 text-white flex items-center justify-center text-sm">
-              <i class="fa-solid fa-vault"></i>
+              <i class="fa-solid fa-shield-halved"></i>
             </span>
           </div>
           <div class="text-2xl font-extrabold text-mgh-900 font-heading" id="kpi-net-cash">PKR 0</div>
           <div class="mt-2 text-xs text-mgh-700 flex items-center gap-1 font-medium">
-            <i class="fa-solid fa-shield-halved"></i> Active liquid reserves in hand
-          </div>
-        </div>
-
-        <!-- Card 4: Post-Dated Checks (PDC) -->
-        <div class="bg-white rounded-xl p-5 border border-amber-200 shadow-sm bg-gradient-to-br from-white to-amber-50/40 relative overflow-hidden">
-          <div class="flex justify-between items-start mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Uncleared PDCs</span>
-            <span class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center text-sm">
-              <i class="fa-solid fa-money-check"></i>
-            </span>
-          </div>
-          <div class="text-2xl font-extrabold text-amber-950 font-heading" id="kpi-pdc-pending">PKR 0</div>
-          <div class="mt-2 text-xs text-amber-700 flex items-center justify-between font-medium">
-            <span>Pending maturity clearance</span>
-            <a href="javascript:switchTab('pdc')" class="underline hover:text-amber-900 font-bold">View checks</a>
+            <i class="fa-solid fa-circle-check"></i> Total liquid reserve (Cash + Online)
           </div>
         </div>
       </div>
@@ -562,44 +558,7 @@
       </div>
     </div>
 
-    <!-- VIEW 6: PDC & CHECK CLEARANCE TRACKER -->
-    <div id="view-pdc" class="hidden space-y-6">
-      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-          <div>
-            <h2 class="text-xl font-extrabold text-slate-900 font-heading">Post-Dated Check (PDC) & Clearance Tracker</h2>
-            <p class="text-xs text-slate-500">Separates liquid cash in hand from uncleared checks. Track maturity dates and mark clearance with one click.</p>
-          </div>
-          <div>
-            <button onclick="openNewPdcModal()" class="px-3.5 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-lg flex items-center gap-2 transition">
-              <i class="fa-solid fa-plus text-amber-400"></i> Add Cheque Record
-            </button>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] font-bold tracking-wider">
-              <tr>
-                <th class="p-3">Check Number</th>
-                <th class="p-3">Bank Name</th>
-                <th class="p-3">Dealer</th>
-                <th class="p-3">Amount (PKR)</th>
-                <th class="p-3">Issue Date</th>
-                <th class="p-3">Maturity Date</th>
-                <th class="p-3">Status</th>
-                <th class="p-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="pdc-tbody" class="divide-y divide-slate-100">
-              <!-- Populated by JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- VIEW 7: SATURDAY WEEKLY & MONTHLY REPORTS -->
+    <!-- VIEW 6: SATURDAY WEEKLY & MONTHLY REPORTS -->
     <div id="view-reports" class="hidden space-y-6">
       <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
@@ -797,35 +756,22 @@
           </div>
         </div>
 
-        <!-- Payment Mode & Cash Details -->
+        <!-- Payment Mode & Details -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Payment Mode</label>
-            <select id="trx-payment-mode" onchange="togglePdcFields()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-medium focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+            <select id="trx-payment-mode" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-medium focus:ring-2 focus:ring-mgh-600 focus:outline-none">
               <option value="Cash">Cash in Hand</option>
               <option value="Online Transfer">Online Bank Transfer</option>
-              <option value="Check/PDC">Post-Dated Check (PDC)</option>
             </select>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Cash Received (from Dealer)</label>
+            <label class="block font-semibold text-slate-700 mb-1">Amount Received (from Dealer)</label>
             <input type="number" id="trx-cash-in" value="0" min="0" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Cash Paid (Office settlement)</label>
+            <label class="block font-semibold text-slate-700 mb-1">Amount Paid (Office Settlement)</label>
             <input type="number" id="trx-cash-out" value="0" min="0" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
-          </div>
-        </div>
-
-        <!-- Optional PDC Fields -->
-        <div id="pdc-extra-fields" class="hidden p-3 bg-amber-50/50 rounded-lg border border-amber-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold text-amber-900 mb-1">Bank Name & Cheque Number</label>
-            <input type="text" id="trx-check-num" placeholder="e.g. Meezan Bank # 99214" class="w-full bg-white border border-amber-300 rounded p-2 focus:outline-none">
-          </div>
-          <div>
-            <label class="block font-semibold text-amber-900 mb-1">Maturity / Clearance Date</label>
-            <input type="date" id="trx-check-date" class="w-full bg-white border border-amber-300 rounded p-2 focus:outline-none">
           </div>
         </div>
 
@@ -1103,7 +1049,6 @@ npx cap open android</pre>
       renderLedger();
       renderApprovalsTray();
       renderKhata();
-      renderPDCs();
       renderReports();
       runCalculator();
     }
@@ -1137,7 +1082,7 @@ npx cap open android</pre>
 
     // Tab Switching
     function switchTab(tabName) {
-      const tabs = ['dashboard', 'calculator', 'ledger', 'approvals', 'khata', 'pdc', 'reports'];
+      const tabs = ['dashboard', 'calculator', 'ledger', 'approvals', 'khata', 'reports'];
       tabs.forEach(t => {
         const view = document.getElementById(`view-${t}`);
         const tabBtn = document.getElementById(`tab-${t}`);
@@ -1167,14 +1112,22 @@ npx cap open android</pre>
       switchTab('calculator');
     }
 
-    // Render KPIs
+    // Render KPIs (Strictly Cash & Online)
     function renderDashboardKPIs() {
       const store = window.mghStore;
       const cash = store.getCashFlowSummary();
-      document.getElementById('kpi-cash-in').innerText = MghCrmStore.formatPKR(cash.liquidCashIn);
-      document.getElementById('kpi-cash-out').innerText = MghCrmStore.formatPKR(cash.liquidCashOut);
-      document.getElementById('kpi-net-cash').innerText = MghCrmStore.formatPKR(cash.netCashBalance);
-      document.getElementById('kpi-pdc-pending').innerText = MghCrmStore.formatPKR(cash.pendingPdcAmount);
+      if (document.getElementById('kpi-cash-in-hand')) {
+        document.getElementById('kpi-cash-in-hand').innerText = MghCrmStore.formatPKR(cash.cashIn);
+      }
+      if (document.getElementById('kpi-online-in')) {
+        document.getElementById('kpi-online-in').innerText = MghCrmStore.formatPKR(cash.onlineIn);
+      }
+      if (document.getElementById('kpi-cash-out')) {
+        document.getElementById('kpi-cash-out').innerText = MghCrmStore.formatPKR(cash.liquidCashOut);
+      }
+      if (document.getElementById('kpi-net-cash')) {
+        document.getElementById('kpi-net-cash').innerText = MghCrmStore.formatPKR(cash.netCashBalance);
+      }
 
       // Pending CEO count
       const pendingCount = store.transactions.filter(t => t.approvalStatus === 'pending').length;
@@ -1470,55 +1423,6 @@ npx cap open android</pre>
       }
     }
 
-    // PDCs
-    function renderPDCs() {
-      const store = window.mghStore;
-      const tbody = document.getElementById('pdc-tbody');
-      tbody.innerHTML = '';
-
-      store.pdcs.forEach(pdc => {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50';
-        tr.innerHTML = `
-          <td class="p-3 font-mono font-bold text-slate-800">${pdc.checkNumber}</td>
-          <td class="p-3 font-medium text-slate-700">${pdc.bankName}</td>
-          <td class="p-3 font-semibold text-slate-800">${pdc.dealerName}</td>
-          <td class="p-3 font-extrabold text-slate-900">${MghCrmStore.formatPKR(pdc.amount)}</td>
-          <td class="p-3 text-slate-500">${pdc.issueDate}</td>
-          <td class="p-3 font-bold ${new Date(pdc.maturityDate) < new Date() && pdc.status === 'pending' ? 'text-rose-600' : 'text-slate-800'}">${pdc.maturityDate}</td>
-          <td class="p-3">
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
-              pdc.status === 'cleared' ? 'bg-emerald-100 text-emerald-800' :
-              pdc.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
-            }">${pdc.status.toUpperCase()}</span>
-          </td>
-          <td class="p-3 text-right">
-            ${pdc.status === 'pending' ? `
-              <button onclick="markPdcCleared('${pdc.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold mr-1">
-                Clear Check
-              </button>
-              <button onclick="markPdcBounced('${pdc.id}')" class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded text-xs font-bold">
-                Bounce
-              </button>
-            ` : `<span class="text-[11px] text-slate-400">Reconciled</span>`}
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function markPdcCleared(pdcId) {
-      window.mghStore.updatePdcStatus(pdcId, 'cleared');
-      renderAll();
-      showToast('PDC Cleared! Funds successfully moved to Liquid Cash In.');
-    }
-
-    function markPdcBounced(pdcId) {
-      window.mghStore.updatePdcStatus(pdcId, 'bounced');
-      renderAll();
-      showToast('PDC Marked as Bounced.', true);
-    }
-
     // Reports Table
     function renderReports() {
       const store = window.mghStore;
@@ -1644,16 +1548,6 @@ npx cap open android</pre>
       // You can customize labels or helpers if needed
     }
 
-    function togglePdcFields() {
-      const mode = document.getElementById('trx-payment-mode').value;
-      const pdcBox = document.getElementById('pdc-extra-fields');
-      if (mode === 'Check/PDC') {
-        pdcBox.classList.remove('hidden');
-      } else {
-        pdcBox.classList.add('hidden');
-      }
-    }
-
     function updateTrxRatePreview() {
       const cat = document.getElementById('trx-category').value;
       const qty = Number(document.getElementById('trx-qty').value) || 0;
@@ -1703,8 +1597,6 @@ npx cap open android</pre>
       const cashReceived = Number(document.getElementById('trx-cash-in').value) || 0;
       const cashPaid = Number(document.getElementById('trx-cash-out').value) || 0;
       const remarks = document.getElementById('trx-remarks').value.trim();
-      const checkNumber = document.getElementById('trx-check-num').value.trim();
-      const maturityDate = document.getElementById('trx-check-date').value;
 
       // Duplicate check again
       const dupCheck = store.checkSerialDuplicates(serials);
@@ -1723,9 +1615,7 @@ npx cap open android</pre>
         paymentMode,
         cashReceived,
         cashPaid,
-        remarks,
-        checkNumber,
-        maturityDate
+        remarks
       });
 
       closeModal('modal-transaction');
@@ -1913,18 +1803,7 @@ _Anngan Ledger Accounts Desk_`);
       });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rowsKhata), "Dealer_Khata");
 
-      // Sheet 4: PDCs
-      const rowsPdc = store.pdcs.map(p => ({
-        'Check #': p.checkNumber,
-        'Bank': p.bankName,
-        'Dealer': p.dealerName,
-        'Amount': p.amount,
-        'Maturity': p.maturityDate,
-        'Status': p.status.toUpperCase()
-      }));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rowsPdc), "PDC_Checks");
-
-      XLSX.writeFile(wb, `MGH_Full_Executive_Report_${new Date().toISOString().split('T')[0]}.xlsx`);
+      XLSX.writeFile(wb, `Anngan_CRM_Executive_Report_${new Date().toISOString().split('T')[0]}.xlsx`);
       showToast('Comprehensive Multi-Sheet Workbook Exported!');
     }
 
