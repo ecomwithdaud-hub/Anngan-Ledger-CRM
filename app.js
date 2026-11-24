@@ -197,6 +197,9 @@ class MghCrmStore {
         this.transactions = parsed.transactions || [...DEFAULT_TRANSACTIONS];
         this.pdcs = parsed.pdcs || [...DEFAULT_PDCS];
         this.initialStock = parsed.initialStock || { ...DEFAULT_INITIAL_STOCK };
+        this.ceoPhone = parsed.ceoPhone || '+923005123456';
+        this.firebaseConfig = parsed.firebaseConfig || null;
+        this.notificationsEnabled = parsed.notificationsEnabled || false;
         this.rateAuditLog = parsed.rateAuditLog || [
           { date: '2026-11-20 09:00', updatedBy: 'CEO', changes: 'Initial market rates calibrated for November cycle' }
         ];
@@ -212,6 +215,9 @@ class MghCrmStore {
     this.transactions = [...DEFAULT_TRANSACTIONS];
     this.pdcs = [...DEFAULT_PDCS];
     this.initialStock = { ...DEFAULT_INITIAL_STOCK };
+    this.ceoPhone = '+923005123456';
+    this.firebaseConfig = null;
+    this.notificationsEnabled = false;
     this.rateAuditLog = [
       { date: '2026-11-20 09:00', updatedBy: 'CEO', changes: 'Initial market rates calibrated for November cycle' }
     ];
@@ -225,9 +231,102 @@ class MghCrmStore {
       transactions: this.transactions,
       pdcs: this.pdcs,
       initialStock: this.initialStock,
+      ceoPhone: this.ceoPhone,
+      firebaseConfig: this.firebaseConfig,
+      notificationsEnabled: this.notificationsEnabled,
       rateAuditLog: this.rateAuditLog
     };
     localStorage.setItem(this.storageKey, JSON.stringify(data));
+  }
+
+  // Push Notifications API
+  async requestNotificationPermission() {
+    if (!('Notification' in window)) {
+      alert('Your browser or device does not support system push notifications.');
+      return false;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      this.notificationsEnabled = true;
+      this.saveState();
+      this.sendPushNotification('🔔 Notifications Active!', 'Anngan CRM will now buzz and alert you for file issuance requests and approvals.');
+      return true;
+    }
+    return false;
+  }
+
+  sendPushNotification(title, body) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.ready.then(reg => {
+          reg.showNotification(title, {
+            body,
+            icon: 'icon-192.png',
+            badge: 'icon-192.png',
+            vibrate: [200, 100, 200]
+          });
+        });
+      } else {
+        new Notification(title, {
+          body,
+          icon: 'icon-192.png'
+        });
+      }
+    } catch (e) {
+      console.warn('Could not fire notification:', e);
+    }
+  }
+
+  // Date Range Filtering for Historical Reports
+  getFilteredTransactions(period = 'all', startDate = null, endDate = null) {
+    const now = new Date();
+    if (period === 'all') return this.transactions;
+
+    if (period === 'today') {
+      const todayStr = now.toISOString().split('T')[0];
+      return this.transactions.filter(t => t.date.startsWith(todayStr));
+    }
+
+    if (period === 'week') {
+      const day = now.getDay();
+      const diffToSunday = day;
+      const startOfWeek = new Date(now);
+      startOfWeek.setDate(now.getDate() - diffToSunday);
+      startOfWeek.setHours(0, 0, 0, 0);
+
+      const endOfWeek = new Date(startOfWeek);
+      endOfWeek.setDate(startOfWeek.getDate() + 6);
+      endOfWeek.setHours(23, 59, 59, 999);
+
+      return this.transactions.filter(t => {
+        const d = new Date(t.date);
+        return d >= startOfWeek && d <= endOfWeek;
+      });
+    }
+
+    if (period === 'month') {
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const startOfMonth = new Date(year, month, 1);
+      const endOfMonth = new Date(year, month + 1, 0, 23, 59, 59);
+
+      return this.transactions.filter(t => {
+        const d = new Date(t.date);
+        return d >= startOfMonth && d <= endOfMonth;
+      });
+    }
+
+    if (period === 'custom' && startDate && endDate) {
+      const start = new Date(startDate + 'T00:00:00');
+      const end = new Date(endDate + 'T23:59:59');
+      return this.transactions.filter(t => {
+        const d = new Date(t.date);
+        return d >= start && d <= end;
+      });
+    }
+
+    return this.transactions;
   }
 
   resetToDefault() {
@@ -444,6 +543,14 @@ class MghCrmStore {
 
     this.transactions.unshift(transaction);
     this.saveState();
+
+    // Push notification trigger
+    if (approvalStatus === 'pending') {
+      this.sendPushNotification(
+        '🚨 CEO Approval Required',
+        `Staff logged ${transaction.quantity}x ${transaction.category} for ${transaction.dealerName}. Review on dashboard.`
+      );
+    }
     return transaction;
   }
 
@@ -456,11 +563,19 @@ class MghCrmStore {
       trx.approvalStatus = 'approved';
       trx.approvedBy = 'CEO (Executive Digital Gate)';
       trx.approvedAt = new Date().toISOString();
+      this.sendPushNotification(
+        '✅ File Issuance Approved',
+        `Transaction ${trx.id} signed off by CEO. Files officially released.`
+      );
     } else if (action === 'reject') {
       trx.approvalStatus = 'rejected';
       trx.approvedBy = `CEO (Rejected: ${rejectionNotes || 'Not cleared'})`;
       trx.approvedAt = new Date().toISOString();
       trx.rejectionReason = rejectionNotes;
+      this.sendPushNotification(
+        '❌ File Issuance Rejected',
+        `Transaction ${trx.id} rejected by CEO (${rejectionNotes || 'Unverified'}).`
+      );
     }
     this.saveState();
     return true;

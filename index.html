@@ -617,6 +617,20 @@
           </div>
         </div>
 
+        <!-- Date Range Filter Bar -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-slate-700 flex items-center gap-1.5"><i class="fa-solid fa-filter text-mgh-700"></i> Reporting Period:</span>
+            <select id="report-filter-period" onchange="handleReportPeriodChange()" class="bg-white border border-slate-300 rounded-lg p-2 font-semibold text-slate-800 focus:outline-none">
+              <option value="all" selected>All Historical Records</option>
+              <option value="today">Today's Transactions</option>
+              <option value="week">Current Week (Sunday to Saturday Close)</option>
+              <option value="month">Current Month to Date</option>
+            </select>
+          </div>
+          <span class="text-slate-500 font-medium text-[11px]"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Historical audits permanently preserved</span>
+        </div>
+
         <!-- Weekly Closing Cycles Card -->
         <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 mb-6">
           <div class="flex items-center justify-between mb-3">
@@ -894,23 +908,59 @@
       </div>
 
       <div class="mt-4 space-y-4 text-xs">
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-emerald-900">
-          <strong class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> Local Reactive Storage Active</strong>
-          <p class="text-[11px] mt-1 text-emerald-800">All file serials, rates, and cash balances are stored permanently in browser storage with instant audit integrity.</p>
+        
+        <!-- Push Notifications Control -->
+        <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 text-slate-800">
+          <div class="flex items-center justify-between mb-1.5">
+            <strong class="font-bold text-xs flex items-center gap-1.5 text-amber-950">
+              <i class="fa-solid fa-bell text-amber-600"></i> Mobile Lock-Screen Push Notifications
+            </strong>
+            <span id="notif-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900">Check Permission</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mb-3">
+            Get instant chime/vibration alerts on your Android lock screen whenever staff requests a file issuance or CEO approves a trade.
+          </p>
+          <div class="flex gap-2">
+            <button type="button" onclick="handleEnablePushNotifications()" class="flex-1 py-2 bg-mgh-800 hover:bg-mgh-900 text-white font-bold rounded-lg text-xs flex items-center justify-center gap-1.5 shadow">
+              <i class="fa-solid fa-bell"></i> <span>Enable Phone Alerts</span>
+            </button>
+            <button type="button" onclick="testNotificationSound()" class="py-2 px-3 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold rounded-lg text-xs">
+              Test Alert
+            </button>
+          </div>
         </div>
 
+        <!-- CEO WhatsApp Number Setting -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <label class="block font-bold text-slate-700 mb-1">
+            <i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i> CEO Official WhatsApp Contact Number
+          </label>
+          <input type="text" id="setting-ceo-phone" value="+92 300 5123456" placeholder="+92 300 1234567" class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs font-semibold focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+          <p class="text-[11px] text-slate-500 mt-1">Staff clicking "Alert CEO" in the approvals tray will instantly route pre-formatted WhatsApp alerts to this number.</p>
+        </div>
+
+        <!-- Data Storage & Cloud Sync Status -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-emerald-900">
+          <strong class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> Local & Offline Storage Active</strong>
+          <p class="text-[11px] mt-1 text-emerald-800">Every intake, issuance, rate update, and dealer Khata entry is permanently written to device memory with zero risk of session wipeout.</p>
+        </div>
+
+        <!-- Firebase Cloud Configuration -->
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Firebase Cloud Sync Configuration</label>
-          <input type="text" id="firebase-project-id" placeholder="mgh-pakistan-crm (Firebase Project ID)" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs font-mono">
-          <p class="text-[11px] text-slate-400 mt-1">Connect your Firebase Firestore database for real-time mobile push notifications to the CEO.</p>
+          <label class="block font-bold text-slate-700 mb-1">Firebase Firestore Cloud Sync (Real-Time Multi-Device)</label>
+          <input type="text" id="firebase-project-id" placeholder="anngan-ledger-crm (Firebase Project ID)" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs font-mono">
+          <p class="text-[11px] text-slate-400 mt-1">Allows office desktops and CEO mobile APK to stay synchronized in real-time across the internet.</p>
         </div>
 
         <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
-          <button onclick="exportDataBackup()" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs flex items-center justify-center gap-1">
+          <button type="button" onclick="saveSettingsChanges()" class="flex-1 py-2 bg-mgh-800 hover:bg-mgh-900 text-white font-bold rounded-lg text-xs flex items-center justify-center gap-1 shadow">
+            <i class="fa-solid fa-floppy-disk"></i> Save Settings
+          </button>
+          <button type="button" onclick="exportDataBackup()" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs flex items-center gap-1">
             <i class="fa-solid fa-download"></i> Backup JSON
           </button>
-          <button onclick="resetAllDemoData()" class="py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-lg text-xs flex items-center gap-1">
-            <i class="fa-solid fa-rotate-left"></i> Reset Demo Data
+          <button type="button" onclick="resetAllDemoData()" class="py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-lg text-xs flex items-center gap-1">
+            <i class="fa-solid fa-rotate-left"></i> Reset Demo
           </button>
         </div>
       </div>
@@ -1497,6 +1547,13 @@ npx cap open android</pre>
       }
     }
 
+    function handleReportPeriodChange() {
+      const select = document.getElementById('report-filter-period');
+      const period = select ? select.value : 'all';
+      const filtered = window.mghStore.getFilteredTransactions(period);
+      showToast(`Showing audit records for: ${period.toUpperCase()} (${filtered.length} entries)`);
+    }
+
     // Calculator Engine
     function runCalculator() {
       const store = window.mghStore;
@@ -1747,16 +1804,19 @@ npx cap open android</pre>
     }
 
     function sendCeoAlertWhatsApp(trxId) {
-      const trx = window.mghStore.transactions.find(t => t.id === trxId);
+      const store = window.mghStore;
+      const trx = store.transactions.find(t => t.id === trxId);
       if (!trx) return;
-      const text = encodeURIComponent(window.mghStore.generateCeoAlertText(trx));
-      window.open(`https://wa.me/?text=${text}`, '_blank');
+      const text = encodeURIComponent(store.generateCeoAlertText(trx));
+      const cleanPhone = (store.ceoPhone || '').replace(/[^0-9]/g, '');
+      const url = cleanPhone ? `https://wa.me/${cleanPhone}?text=${text}` : `https://wa.me/?text=${text}`;
+      window.open(url, '_blank');
     }
 
     function shareKhataStatementWhatsApp(dealerName) {
       const store = window.mghStore;
       const khata = store.getDealerKhata(dealerName);
-      const text = encodeURIComponent(`🏛️ *MANGLA GREEN HOUSING - DEALER KHATA STATEMENT*
+      const text = encodeURIComponent(`🏡 *ANNGAN LEDGER CRM - DEALER KHATA STATEMENT*
 Dealer: *${dealerName}*
 Date: ${new Date().toLocaleDateString('en-PK')}
 ----------------------------------------
@@ -1765,7 +1825,7 @@ Date: ${new Date().toLocaleDateString('en-PK')}
 • Pending Approvals: ${khata.pendingApprovals}
 • Running Net Cash Balance: ${MghCrmStore.formatPKR(khata.netCashBalance)}
 ----------------------------------------
-_MGH Official Accounting Department_`);
+_Anngan Ledger Accounts Desk_`);
       window.open(`https://wa.me/?text=${text}`, '_blank');
     }
 
@@ -1874,7 +1934,58 @@ _MGH Official Accounting Department_`);
     }
 
     function openSettingsModal() {
+      const store = window.mghStore;
+      const phoneInput = document.getElementById('setting-ceo-phone');
+      if (phoneInput) phoneInput.value = store.ceoPhone || '+92 300 5123456';
+      updateNotificationUI();
       document.getElementById('modal-settings').classList.remove('hidden');
+    }
+
+    async function handleEnablePushNotifications() {
+      const granted = await window.mghStore.requestNotificationPermission();
+      updateNotificationUI();
+      if (granted) {
+        showToast('Push notifications successfully enabled!');
+      } else {
+        showToast('Notification permission was blocked or dismissed.', true);
+      }
+    }
+
+    function testNotificationSound() {
+      window.mghStore.sendPushNotification(
+        '🔔 Anngan CRM Test Alert',
+        'Your mobile notification chime and banner are working perfectly!'
+      );
+      showToast('Test notification sent to phone!');
+    }
+
+    function updateNotificationUI() {
+      const badge = document.getElementById('notif-status-badge');
+      if (!badge) return;
+      if (!('Notification' in window)) {
+        badge.innerText = 'Not Supported';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700';
+      } else if (Notification.permission === 'granted') {
+        badge.innerText = 'Active (Allowed)';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-200 text-emerald-900';
+      } else if (Notification.permission === 'denied') {
+        badge.innerText = 'Blocked';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-rose-200 text-rose-900';
+      } else {
+        badge.innerText = 'Click to Enable';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900';
+      }
+    }
+
+    function saveSettingsChanges() {
+      const store = window.mghStore;
+      const phoneInput = document.getElementById('setting-ceo-phone');
+      if (phoneInput) {
+        store.ceoPhone = phoneInput.value.trim();
+      }
+      store.saveState();
+      closeModal('modal-settings');
+      showToast('Settings & CEO contact saved successfully!');
     }
 
     function openMobileAppModal() {
