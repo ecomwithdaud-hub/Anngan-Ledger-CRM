@@ -49,25 +49,96 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
 
+  <!-- AUTHENTICATION / 4-DIGIT PIN LOCK SCREEN OVERLAY -->
+  <div id="auth-overlay" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-mgh-950 to-slate-900 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-emerald-900/40 relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-emerald-600 via-amber-400 to-emerald-600"></div>
+
+      <!-- Header & Branding -->
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-mgh-800 to-mgh-600 text-amber-300 flex items-center justify-center text-3xl mx-auto mb-3 shadow-lg shadow-mgh-900/30 border border-emerald-400/40">
+          <i class="fa-solid fa-building-shield"></i>
+        </div>
+        <h2 class="text-xl font-extrabold text-slate-900 font-heading">Anngan Ledger CRM</h2>
+        <p class="text-xs text-slate-500 mt-1">Authorized Members Only • Executive & Staff Access Gate</p>
+      </div>
+
+      <!-- Member Selector Form -->
+      <form id="form-auth-login" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block font-bold text-xs text-slate-700 mb-1">Select Member Account</label>
+          <select id="auth-member-select" onchange="handleMemberSelectChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <!-- PIN Input -->
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="block font-bold text-xs text-slate-700">Enter 4-Digit Security PIN</label>
+            <span id="auth-role-badge-preview" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">CEO Access</span>
+          </div>
+          <input type="password" id="auth-pin-input" maxlength="4" placeholder="••••" oninput="if(this.value.length === 4) handleAuthSubmit();" class="w-full text-center tracking-[0.8em] text-2xl font-mono bg-slate-50 border border-slate-300 rounded-xl p-3 font-bold text-slate-900 focus:ring-2 focus:ring-mgh-600 focus:outline-none" required autofocus>
+        </div>
+
+        <div id="auth-error-msg" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs text-center font-bold">
+          Incorrect PIN. Please try again.
+        </div>
+
+        <button type="submit" class="w-full py-3 bg-mgh-700 hover:bg-mgh-800 text-white font-extrabold rounded-xl text-sm shadow-lg shadow-mgh-800/30 flex items-center justify-center gap-2 transition hover:scale-[1.01]">
+          <i class="fa-solid fa-lock-open text-amber-300"></i> Unlock Dashboard
+        </button>
+      </form>
+
+      <!-- Quick Access Credentials Helper -->
+      <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+        <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-2">Default Member PINs</span>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button type="button" onclick="quickLogin('USR-001', '7860')" class="p-2.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl text-left transition">
+            <div class="font-bold text-amber-950 flex items-center gap-1"><i class="fa-solid fa-crown text-amber-600"></i> Sheikh Daud</div>
+            <div class="text-[10px] text-amber-700">Role: CEO • PIN: 7860</div>
+          </button>
+          <button type="button" onclick="quickLogin('USR-002', '1234')" class="p-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-left transition">
+            <div class="font-bold text-slate-800 flex items-center gap-1"><i class="fa-solid fa-user text-slate-500"></i> Talha Cheema</div>
+            <div class="text-[10px] text-slate-500">Role: Staff • PIN: 1234</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Top Announcement / Saturday Cycle Bar -->
   <div class="bg-gradient-to-r from-mgh-950 via-mgh-900 to-slate-900 text-white text-xs py-2 px-3 sm:px-4 border-b border-mgh-800 shadow-sm flex justify-between items-center gap-2">
     <div class="flex items-center gap-2 sm:gap-3">
       <span id="live-cloud-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Live Cloud
       </span>
-      <span class="text-slate-300 hidden md:inline">Current Operating Cycle: <strong class="text-white">Sunday to Saturday Close</strong></span>
-      <span class="text-amber-400 font-medium text-[11px] hidden sm:inline"><i class="fa-solid fa-clock-rotate-left mr-1"></i>Saturday Close: 28-Nov</span>
+      <span class="text-slate-300 hidden md:inline">Operating Cycle: <strong class="text-white">Sunday to Saturday Close</strong></span>
     </div>
-    <div class="flex items-center gap-2 sm:gap-4">
-      <!-- Role Switcher -->
-      <div class="flex items-center gap-1.5 bg-slate-800/80 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md border border-slate-700">
-        <span class="text-slate-400 text-[10px] uppercase tracking-wider font-semibold hidden sm:inline">Role:</span>
-        <button id="btn-toggle-role" onclick="toggleRole()" class="flex items-center gap-1 text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded transition bg-amber-500 text-slate-950 hover:bg-amber-400">
-          <i class="fa-solid fa-user-shield text-[10px]"></i> <span id="role-label">CEO View</span>
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- User Profile & Authentication Controls -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 bg-slate-800/90 px-2.5 py-1 rounded-lg border border-slate-700 text-xs">
+          <div id="user-role-avatar" class="w-5 h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center font-bold text-xs">
+            <i class="fa-solid fa-crown text-[9px]"></i>
+          </div>
+          <div class="leading-tight text-left">
+            <div id="user-display-name" class="font-bold text-white text-[11px] truncate max-w-[100px] sm:max-w-[140px]">Sheikh Daud</div>
+            <div id="user-display-role" class="text-[9px] font-bold text-amber-300">Executive CEO</div>
+          </div>
+        </div>
+
+        <button id="btn-team-management" onclick="openTeamModal()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition" title="Manage Staff & Members">
+          <i class="fa-solid fa-users-gear text-emerald-400"></i> <span class="hidden sm:inline">Team</span>
+        </button>
+
+        <button onclick="handleLogout()" class="px-2.5 py-1 bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-300 rounded-lg text-xs font-semibold flex items-center gap-1 border border-slate-700 transition" title="Lock System & Logout">
+          <i class="fa-solid fa-lock text-amber-300"></i> <span class="hidden sm:inline">Lock</span>
         </button>
       </div>
-      <button onclick="openSettingsModal()" class="text-slate-300 hover:text-white transition text-[11px] sm:text-xs flex items-center gap-1">
-        <i class="fa-solid fa-cloud text-amber-300"></i> <span class="hidden sm:inline">Backup</span>
+
+      <button onclick="openSettingsModal()" class="text-slate-300 hover:text-white transition text-xs p-1" title="Settings & Backup">
+        <i class="fa-solid fa-gear text-slate-400 hover:text-amber-300 text-sm"></i>
       </button>
     </div>
   </div>
@@ -810,9 +881,14 @@
         <!-- Populated by JS -->
       </div>
 
-      <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end gap-2">
-        <button onclick="closeModal('modal-rates')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg">Cancel</button>
-        <button onclick="saveUpdatedRates()" class="px-4 py-2 bg-mgh-700 hover:bg-mgh-800 text-white font-bold rounded-lg shadow">Save & Lock Daily Rates</button>
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2">
+        <div id="rates-staff-notice" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 font-medium flex items-center gap-1.5">
+          <i class="fa-solid fa-lock text-amber-600"></i> Read-only mode: Rates can only be calibrated by the CEO.
+        </div>
+        <div class="flex items-center gap-2 ml-auto">
+          <button onclick="closeModal('modal-rates')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs">Close</button>
+          <button id="btn-save-rates" onclick="saveUpdatedRates()" class="px-4 py-2 bg-mgh-700 hover:bg-mgh-800 text-white font-bold rounded-lg shadow text-xs">Save & Lock Daily Rates</button>
+        </div>
       </div>
     </div>
   </div>
@@ -922,6 +998,85 @@
           <button type="button" onclick="resetAllDemoData()" class="py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-lg text-xs flex items-center gap-1">
             <i class="fa-solid fa-rotate-left"></i> Reset Demo
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TEAM & STAFF DIRECTORY (CEO ONLY) -->
+  <div id="modal-team" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl modal-content max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-mgh-800 to-mgh-600 text-amber-300 flex items-center justify-center font-bold text-lg">
+            <i class="fa-solid fa-users-gear"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 font-heading">Authorized Team Members & Roles</h3>
+            <p class="text-xs text-slate-500">Executive Directory • Synced in Real Time to Cloud</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-team')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <!-- Member Registry Table -->
+      <div class="mt-4">
+        <div class="flex justify-between items-center mb-2">
+          <h4 class="font-bold text-xs uppercase tracking-wider text-slate-700">Registered Members</h4>
+          <span class="text-[10px] text-emerald-700 font-semibold bg-emerald-100 px-2 py-0.5 rounded">Live Cloud Directory</span>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl mb-4">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 text-[10px] uppercase font-bold tracking-wider">
+              <tr>
+                <th class="p-3">Member</th>
+                <th class="p-3">Role & Permissions</th>
+                <th class="p-3">Phone</th>
+                <th class="p-3">4-Digit PIN</th>
+                <th class="p-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="team-members-tbody" class="divide-y divide-slate-100 font-medium">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Add New Member Form -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <h4 class="font-bold text-xs text-slate-800 mb-3 flex items-center gap-1.5">
+            <i class="fa-solid fa-user-plus text-mgh-700"></i> Register New Staff / Member
+          </h4>
+          <form id="form-add-member" onsubmit="handleAddMember(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Full Name</label>
+              <input type="text" id="new-member-name" placeholder="e.g. Ali Raza" required class="w-full bg-white border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-mgh-600 focus:outline-none font-medium">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Role & Authority</label>
+              <select id="new-member-role" class="w-full bg-white border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-mgh-600 focus:outline-none font-semibold">
+                <option value="Staff">Staff (Data Entry & Intakes - No Approval Authority)</option>
+                <option value="CEO">CEO (Executive Sign-Off & Daily Rate Control)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Desk Title</label>
+              <input type="text" id="new-member-title" placeholder="e.g. Accounts Desk" class="w-full bg-white border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Phone Number</label>
+              <input type="text" id="new-member-phone" placeholder="e.g. +92 300 1234567" class="w-full bg-white border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-700 mb-1">Assign 4-Digit Security PIN</label>
+              <input type="password" id="new-member-pin" maxlength="4" placeholder="4 digits (e.g. 4321)" required class="w-full bg-white border border-slate-300 rounded-lg p-2 font-mono tracking-widest text-center text-sm font-bold focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+            </div>
+            <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+              <button type="submit" class="px-4 py-2 bg-mgh-700 hover:bg-mgh-800 text-white font-bold rounded-lg shadow text-xs flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-check"></i> Register Member
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </div>
@@ -1071,30 +1226,57 @@ npx cap open android</pre>
       runCalculator();
     }
 
-    // Role Switching
-    function toggleRole() {
-      const store = window.mghStore;
-      store.currentRole = store.currentRole === 'CEO' ? 'Admin' : 'CEO';
-      renderRoleUI();
-      renderApprovalsTray();
-      renderDashboardKPIs();
-      showToast(`Switched view to ${store.currentRole === 'CEO' ? 'CEO (Executive Sign-Off Mode)' : 'Admin Staff Mode'}`);
-    }
-
     function renderRoleUI() {
       const store = window.mghStore;
-      const btn = document.getElementById('btn-toggle-role');
-      const label = document.getElementById('role-label');
+      const overlay = document.getElementById('auth-overlay');
+      const nameEl = document.getElementById('user-display-name');
+      const roleEl = document.getElementById('user-display-role');
+      const avatarEl = document.getElementById('user-role-avatar');
+      const teamBtn = document.getElementById('btn-team-management');
       const trayBadge = document.getElementById('ceo-tray-auth-badge');
 
-      if (store.currentRole === 'CEO') {
-        btn.className = 'flex items-center gap-1.5 text-xs font-bold px-2 py-0.5 rounded transition bg-amber-500 text-slate-950 hover:bg-amber-400';
-        label.innerText = 'CEO View (Full Approvals)';
-        if (trayBadge) trayBadge.innerText = 'CEO Authorized (Sign-off Ready)';
-      } else {
-        btn.className = 'flex items-center gap-1.5 text-xs font-bold px-2 py-0.5 rounded transition bg-slate-700 text-slate-200 hover:bg-slate-600';
-        label.innerText = 'Admin / Staff View';
-        if (trayBadge) trayBadge.innerText = 'Staff View (Read Only)';
+      if (!store.currentMember) {
+        // Not authenticated: show 4-digit PIN lock screen
+        if (overlay) overlay.classList.remove('hidden');
+        renderAuthOverlay();
+        if (nameEl) nameEl.innerText = 'Not Logged In';
+        if (roleEl) roleEl.innerText = 'Access Locked';
+        if (teamBtn) teamBtn.classList.add('hidden');
+        if (trayBadge) trayBadge.innerText = 'Authentication Required';
+        return;
+      }
+
+      // Member is authenticated
+      if (overlay) overlay.classList.add('hidden');
+      if (nameEl) nameEl.innerText = store.currentMember.name;
+      if (roleEl) {
+        roleEl.innerText = store.currentRole === 'CEO' ? 'Executive Director & CEO' : `${store.currentMember.title || 'Staff Desk'}`;
+        roleEl.className = store.currentRole === 'CEO' ? 'text-[9px] font-bold text-amber-300' : 'text-[9px] font-bold text-emerald-300';
+      }
+      if (avatarEl) {
+        avatarEl.className = store.currentRole === 'CEO' 
+          ? 'w-5 h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center font-bold text-xs'
+          : 'w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs';
+        avatarEl.innerHTML = store.currentRole === 'CEO' ? '<i class="fa-solid fa-crown text-[9px]"></i>' : '<i class="fa-solid fa-user text-[9px]"></i>';
+      }
+
+      // Show CEO management options only for CEO
+      if (teamBtn) {
+        if (store.currentRole === 'CEO') {
+          teamBtn.classList.remove('hidden');
+        } else {
+          teamBtn.classList.add('hidden');
+        }
+      }
+
+      if (trayBadge) {
+        if (store.currentRole === 'CEO') {
+          trayBadge.innerText = 'CEO Authorized (Sign-off Ready)';
+          trayBadge.className = 'text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded';
+        } else {
+          trayBadge.innerText = 'Staff View (CEO Sign-Off Only)';
+          trayBadge.className = 'text-[10px] font-bold text-slate-600 bg-slate-200 px-2 py-0.5 rounded';
+        }
       }
     }
 
@@ -1317,9 +1499,40 @@ npx cap open android</pre>
         return;
       }
 
+      const isCeo = store.currentRole === 'CEO';
+
       pending.forEach(t => {
         const item = document.createElement('div');
         item.className = 'p-5 bg-amber-50/40 rounded-xl border border-amber-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4';
+
+        let actionButtonsHtml = '';
+        if (isCeo) {
+          actionButtonsHtml = `
+            <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+              <button onclick="sendCeoAlertWhatsApp('${t.id}')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5" title="Send WhatsApp alert to CEO phone">
+                <i class="fa-brands fa-whatsapp text-emerald-400"></i> Alert CEO
+              </button>
+              <button onclick="handleApprovalAction('${t.id}', 'reject')" class="px-3.5 py-2 bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold rounded-lg text-xs transition">
+                Reject
+              </button>
+              <button onclick="handleApprovalAction('${t.id}', 'approve')" class="px-4 py-2 bg-mgh-700 hover:bg-mgh-800 text-white font-bold rounded-lg text-xs shadow transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-stamp text-amber-300"></i> Approve & Release File
+              </button>
+            </div>
+          `;
+        } else {
+          actionButtonsHtml = `
+            <div class="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto">
+              <button onclick="sendCeoAlertWhatsApp('${t.id}')" class="w-full sm:w-auto px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5" title="Send WhatsApp alert to CEO phone">
+                <i class="fa-brands fa-whatsapp text-emerald-400"></i> Alert CEO
+              </button>
+              <div class="w-full sm:w-auto px-3.5 py-2 bg-amber-100/90 border border-amber-300 text-amber-900 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm" title="Only CEO has authority to release files">
+                <i class="fa-solid fa-lock text-amber-600"></i> CEO Sign-Off Only
+              </div>
+            </div>
+          `;
+        }
+
         item.innerHTML = `
           <div class="space-y-1">
             <div class="flex items-center gap-2">
@@ -1339,18 +1552,7 @@ npx cap open android</pre>
             </div>
             <div class="text-[11px] text-slate-500 italic">Notes: ${t.remarks || 'None'}</div>
           </div>
-
-          <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
-            <button onclick="sendCeoAlertWhatsApp('${t.id}')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5" title="Send WhatsApp alert to CEO phone">
-              <i class="fa-brands fa-whatsapp text-emerald-400"></i> Alert CEO
-            </button>
-            <button onclick="handleApprovalAction('${t.id}', 'reject')" class="px-3.5 py-2 bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold rounded-lg text-xs transition">
-              Reject
-            </button>
-            <button onclick="handleApprovalAction('${t.id}', 'approve')" class="px-4 py-2 bg-mgh-700 hover:bg-mgh-800 text-white font-bold rounded-lg text-xs shadow transition flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-stamp text-amber-300"></i> Approve & Release File
-            </button>
-          </div>
+          ${actionButtonsHtml}
         `;
         container.appendChild(item);
       });
@@ -1646,10 +1848,17 @@ npx cap open android</pre>
       }
     }
 
-    // Daily Rate Modal
+    // Daily Rate Modal (CEO calibration gate)
     function openRateModal() {
       const store = window.mghStore;
+      const isCeo = store.currentRole === 'CEO';
       const container = document.getElementById('rate-inputs-container');
+      const staffNotice = document.getElementById('rates-staff-notice');
+      const saveBtn = document.getElementById('btn-save-rates');
+
+      if (staffNotice) staffNotice.classList.toggle('hidden', isCeo);
+      if (saveBtn) saveBtn.classList.toggle('hidden', !isCeo);
+
       container.innerHTML = '';
 
       for (const cat in store.rates) {
@@ -1660,7 +1869,7 @@ npx cap open android</pre>
           <label class="font-bold text-slate-700 w-1/2">${cat}</label>
           <div class="flex items-center gap-1 w-1/2">
             <span class="text-slate-400 font-semibold">PKR</span>
-            <input type="number" id="rate-input-${cat.replace(/\s+/g, '-')}" value="${val}" class="w-full bg-white border border-slate-300 rounded p-1.5 font-bold text-slate-800 text-right focus:outline-none">
+            <input type="number" id="rate-input-${cat.replace(/\s+/g, '-')}" value="${val}" ${isCeo ? '' : 'disabled readonly'} class="w-full bg-white border border-slate-300 rounded p-1.5 font-bold text-slate-800 text-right focus:outline-none ${isCeo ? '' : 'opacity-70 bg-slate-100 cursor-not-allowed'}">
           </div>
         `;
         container.appendChild(div);
@@ -1671,16 +1880,24 @@ npx cap open android</pre>
 
     function saveUpdatedRates() {
       const store = window.mghStore;
+      if (store.currentRole !== 'CEO') {
+        alert('Permission Denied: Only the CEO can calibrate daily market rates.');
+        return;
+      }
       const newRates = {};
       for (const cat in store.rates) {
         const input = document.getElementById(`rate-input-${cat.replace(/\s+/g, '-')}`);
         if (input) newRates[cat] = Number(input.value);
       }
 
-      store.updateRates(newRates, store.currentRole);
-      closeModal('modal-rates');
-      renderAll();
-      showToast('Daily market rates updated & locked for new entries!');
+      try {
+        store.updateRates(newRates, store.currentMember ? store.currentMember.name : 'CEO');
+        closeModal('modal-rates');
+        renderAll();
+        showToast('Daily market rates updated & locked for new entries!');
+      } catch (err) {
+        alert(err.message);
+      }
     }
 
     // Receipt Modal
@@ -1961,6 +2178,189 @@ _Anngan Ledger Accounts Desk_`);
       setTimeout(() => {
         toast.classList.add('hidden');
       }, 3500);
+    }
+
+    // Auth & Member Management Handlers
+    function renderAuthOverlay() {
+      const store = window.mghStore;
+      const select = document.getElementById('auth-member-select');
+      if (!select) return;
+
+      select.innerHTML = '';
+      store.members.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.innerText = `${m.name} (${m.role} • ${m.title || 'Staff'})`;
+        select.appendChild(opt);
+      });
+
+      handleMemberSelectChange();
+    }
+
+    function handleMemberSelectChange() {
+      const store = window.mghStore;
+      const select = document.getElementById('auth-member-select');
+      const badge = document.getElementById('auth-role-badge-preview');
+      const pinInput = document.getElementById('auth-pin-input');
+      const errorMsg = document.getElementById('auth-error-msg');
+      if (errorMsg) errorMsg.classList.add('hidden');
+      if (pinInput) {
+        pinInput.value = '';
+        pinInput.focus();
+      }
+
+      if (!select || !badge) return;
+      const member = store.members.find(m => m.id === select.value);
+      if (member) {
+        if (member.role === 'CEO') {
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900';
+          badge.innerText = 'CEO Access (Full Authority)';
+        } else {
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900';
+          badge.innerText = 'Staff Desk (Data Entry Only)';
+        }
+      }
+    }
+
+    function handleAuthSubmit(e) {
+      if (e) e.preventDefault();
+      const store = window.mghStore;
+      const select = document.getElementById('auth-member-select');
+      const pinInput = document.getElementById('auth-pin-input');
+      const errorMsg = document.getElementById('auth-error-msg');
+
+      if (!select || !pinInput) return;
+      const memberId = select.value;
+      const pin = pinInput.value.trim();
+
+      const res = store.authenticate(memberId, pin);
+      if (res.success) {
+        if (errorMsg) errorMsg.classList.add('hidden');
+        renderAll();
+        showToast(`Welcome back, ${res.member.name}! (${res.member.role})`);
+      } else {
+        if (errorMsg) {
+          errorMsg.innerText = res.error || 'Incorrect PIN. Try again.';
+          errorMsg.classList.remove('hidden');
+        }
+        pinInput.value = '';
+        pinInput.focus();
+      }
+    }
+
+    function quickLogin(memberId, pin) {
+      const store = window.mghStore;
+      const select = document.getElementById('auth-member-select');
+      const pinInput = document.getElementById('auth-pin-input');
+      if (select) select.value = memberId;
+      if (pinInput) pinInput.value = pin;
+      handleMemberSelectChange();
+      handleAuthSubmit();
+    }
+
+    function handleLogout() {
+      const store = window.mghStore;
+      store.logout();
+      renderAll();
+      showToast('Logged out. System locked with PIN security.');
+    }
+
+    // Team Directory Modal (CEO Only)
+    function openTeamModal() {
+      const store = window.mghStore;
+      if (store.currentRole !== 'CEO') {
+        alert('Permission Denied: Only the CEO can view and manage team members.');
+        return;
+      }
+      renderTeamList();
+      document.getElementById('modal-team').classList.remove('hidden');
+    }
+
+    function renderTeamList() {
+      const store = window.mghStore;
+      const tbody = document.getElementById('team-members-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      store.members.forEach(m => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition';
+        const isSelf = store.currentMember && store.currentMember.id === m.id;
+        tr.innerHTML = `
+          <td class="p-3">
+            <div class="font-bold text-slate-900 flex items-center gap-1.5">
+              <i class="fa-solid ${m.role === 'CEO' ? 'fa-crown text-amber-500' : 'fa-user text-slate-400'} text-xs"></i>
+              ${m.name}
+              ${isSelf ? '<span class="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded font-bold">You</span>' : ''}
+            </div>
+            <div class="text-[11px] text-slate-500">${m.title || (m.role === 'CEO' ? 'Executive Director' : 'Staff Desk')}</div>
+          </td>
+          <td class="p-3">
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded ${m.role === 'CEO' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}">
+              ${m.role === 'CEO' ? '👑 Executive CEO' : '📋 Staff (Intake Only)'}
+            </span>
+          </td>
+          <td class="p-3 text-slate-600 font-mono text-[11px]">${m.phone || 'N/A'}</td>
+          <td class="p-3 font-mono font-bold text-slate-800">
+            <span class="bg-slate-100 px-2 py-1 rounded text-xs border border-slate-200 tracking-wider">••••</span>
+            <button onclick="promptChangePin('${m.id}')" class="ml-1 text-[10px] text-mgh-700 hover:underline font-sans font-semibold">Change</button>
+          </td>
+          <td class="p-3 text-right">
+            ${isSelf ? '<span class="text-xs text-slate-400 italic">Active</span>' : `
+              <button onclick="handleDeleteMember('${m.id}', '${m.name.replace(/'/g, "\\'")}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded text-xs font-semibold transition" title="Remove Member">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            `}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function handleAddMember(e) {
+      if (e) e.preventDefault();
+      const store = window.mghStore;
+      const name = document.getElementById('new-member-name').value;
+      const role = document.getElementById('new-member-role').value;
+      const title = document.getElementById('new-member-title').value;
+      const phone = document.getElementById('new-member-phone').value;
+      const pin = document.getElementById('new-member-pin').value;
+
+      try {
+        store.addMember(name, role, phone, pin, title);
+        document.getElementById('form-add-member').reset();
+        renderTeamList();
+        renderAuthOverlay();
+        showToast(`Member "${name}" registered successfully with role "${role}"!`);
+      } catch(err) {
+        alert(err.message);
+      }
+    }
+
+    function handleDeleteMember(memberId, name) {
+      if (!confirm(`Are you sure you want to remove member "${name}"? They will no longer have access to this CRM.`)) return;
+      const store = window.mghStore;
+      try {
+        store.deleteMember(memberId);
+        renderTeamList();
+        renderAuthOverlay();
+        showToast(`Member "${name}" removed from registry.`);
+      } catch(err) {
+        alert(err.message);
+      }
+    }
+
+    function promptChangePin(memberId) {
+      const newPin = prompt('Enter new 4-digit PIN for this member:');
+      if (newPin === null) return;
+      const store = window.mghStore;
+      try {
+        store.updateMemberPin(memberId, newPin);
+        renderTeamList();
+        showToast('PIN updated successfully!');
+      } catch(err) {
+        alert(err.message);
+      }
     }
   </script>
 </body>

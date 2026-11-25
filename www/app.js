@@ -146,11 +146,41 @@ const DEFAULT_FIREBASE_CONFIG = {
   measurementId: "G-W4WHSB081K"
 };
 
+// Default Authorized Members Registry (Role-Based Access Control)
+const DEFAULT_AUTHORIZED_MEMBERS = [
+  {
+    id: 'USR-001',
+    name: 'Sheikh Daud',
+    role: 'CEO',
+    phone: '+92 300 5123456',
+    pin: '7860',
+    title: 'Executive Director & CEO'
+  },
+  {
+    id: 'USR-002',
+    name: 'Talha Cheema',
+    role: 'Staff',
+    phone: '+92 300 7612348',
+    pin: '1234',
+    title: 'Accounts & Ledger Desk'
+  },
+  {
+    id: 'USR-003',
+    name: 'Munir Ahmed',
+    role: 'Staff',
+    phone: '+92 321 8765432',
+    pin: '5678',
+    title: 'Inventory & Verification Staff'
+  }
+];
+
 // App State Management
 class MghCrmStore {
   constructor() {
     this.storageKey = 'ANNGAN_CRM_STATE_V2';
-    this.currentRole = 'CEO'; // 'CEO' or 'Admin'
+    this.members = [...DEFAULT_AUTHORIZED_MEMBERS];
+    this.currentMember = null;
+    this.currentRole = 'Staff'; // Restricted until authenticated
     this.activeTab = 'dashboard';
     this.db = null;
     this.cloudDocRef = null;
@@ -180,10 +210,31 @@ class MghCrmStore {
         this.initialStock = parsed.initialStock || { ...DEFAULT_INITIAL_STOCK };
         this.ceoPhone = parsed.ceoPhone || '+923005123456';
         this.firebaseConfig = parsed.firebaseConfig || { ...DEFAULT_FIREBASE_CONFIG };
+        this.members = (parsed.members && parsed.members.length) ? parsed.members : [...DEFAULT_AUTHORIZED_MEMBERS];
         this.notificationsEnabled = parsed.notificationsEnabled || false;
         this.rateAuditLog = parsed.rateAuditLog || [
           { date: '2026-11-20 09:00', updatedBy: 'CEO', changes: 'Initial market rates calibrated for November cycle' }
         ];
+
+        // Restore active user session from local storage
+        try {
+          const savedSession = localStorage.getItem('ANNGAN_AUTH_SESSION');
+          if (savedSession) {
+            const sess = JSON.parse(savedSession);
+            const match = this.members.find(m => m.id === sess.id && m.pin === sess.pin);
+            if (match) {
+              this.currentMember = match;
+              this.currentRole = match.role;
+            } else {
+              this.currentMember = null;
+              this.currentRole = 'Staff';
+            }
+          }
+        } catch(e) {
+          this.currentMember = null;
+          this.currentRole = 'Staff';
+        }
+
         return;
       }
     } catch (e) {
@@ -197,6 +248,9 @@ class MghCrmStore {
     this.initialStock = { ...DEFAULT_INITIAL_STOCK };
     this.ceoPhone = '+923005123456';
     this.firebaseConfig = { ...DEFAULT_FIREBASE_CONFIG };
+    this.members = [...DEFAULT_AUTHORIZED_MEMBERS];
+    this.currentMember = null;
+    this.currentRole = 'Staff';
     this.notificationsEnabled = false;
     this.rateAuditLog = [
       { date: '2026-11-20 09:00', updatedBy: 'CEO', changes: 'Initial market rates calibrated for November cycle' }
@@ -212,6 +266,7 @@ class MghCrmStore {
       initialStock: this.initialStock,
       ceoPhone: this.ceoPhone,
       firebaseConfig: this.firebaseConfig,
+      members: this.members,
       notificationsEnabled: this.notificationsEnabled,
       rateAuditLog: this.rateAuditLog
     };
@@ -248,6 +303,16 @@ class MghCrmStore {
             this.transactions = remoteData.transactions || this.transactions;
             this.initialStock = remoteData.initialStock || this.initialStock;
             this.rateAuditLog = remoteData.rateAuditLog || this.rateAuditLog;
+            if (remoteData.members && Array.isArray(remoteData.members) && remoteData.members.length) {
+              this.members = remoteData.members;
+              if (this.currentMember) {
+                const refreshed = this.members.find(m => m.id === this.currentMember.id);
+                if (refreshed) {
+                  this.currentMember = refreshed;
+                  this.currentRole = refreshed.role;
+                }
+              }
+            }
 
             // Cache locally
             localStorage.setItem(this.storageKey, JSON.stringify({
@@ -257,6 +322,7 @@ class MghCrmStore {
               initialStock: this.initialStock,
               ceoPhone: this.ceoPhone,
               firebaseConfig: this.firebaseConfig,
+              members: this.members,
               notificationsEnabled: this.notificationsEnabled,
               rateAuditLog: this.rateAuditLog
             }));
@@ -290,6 +356,7 @@ class MghCrmStore {
       dealers: this.dealers,
       transactions: this.transactions,
       initialStock: this.initialStock,
+      members: this.members,
       rateAuditLog: this.rateAuditLog,
       lastUpdated: this.lastLocalSaveTime
     };
@@ -302,6 +369,77 @@ class MghCrmStore {
         console.warn('Failed to push state to Firestore:', err);
         this.updateCloudSyncBadge(false, err.message);
       });
+  }
+
+  // Authentication & Member Operations
+  authenticate(memberId, pin) {
+    const member = this.members.find(m => m.id === memberId);
+    if (!member) return { success: false, message: 'Member not found in registry.' };
+    if (member.pin !== String(pin).trim()) return { success: false, message: 'Incorrect 4-digit security PIN.' };
+
+    this.currentMember = member;
+    this.currentRole = member.role;
+    localStorage.setItem('ANNGAN_AUTH_SESSION', JSON.stringify(member));
+    return { success: true, member };
+  }
+
+  logout() {
+    this.currentMember = null;
+    this.currentRole = 'Staff';
+    localStorage.removeItem('ANNGAN_AUTH_SESSION');
+  }
+
+  addMember(name, role, phone, pin, title) {
+    if (this.currentRole !== 'CEO') {
+      throw new Error('Unauthorized: Only CEO can register new team members.');
+    }
+    const cleanPin = String(pin).trim();
+    if (!/^\d{4}$/.test(cleanPin)) {
+      throw new Error('PIN must be exactly 4 digits.');
+    }
+    const newId = `USR-${String(this.members.length + 1).padStart(3, '0')}`;
+    const newMember = {
+      id: newId,
+      name: name.trim(),
+      role: role === 'CEO' ? 'CEO' : 'Staff',
+      phone: phone.trim() || 'N/A',
+      pin: cleanPin,
+      title: title.trim() || (role === 'CEO' ? 'Executive Director' : 'Staff Desk')
+    };
+    this.members.push(newMember);
+    this.saveState();
+    return newMember;
+  }
+
+  deleteMember(memberId) {
+    if (this.currentRole !== 'CEO') {
+      throw new Error('Unauthorized: Only CEO can remove team members.');
+    }
+    if (this.currentMember && this.currentMember.id === memberId) {
+      throw new Error('Cannot delete your own active CEO account.');
+    }
+    this.members = this.members.filter(m => m.id !== memberId);
+    this.saveState();
+    return true;
+  }
+
+  updateMemberPin(memberId, newPin) {
+    const member = this.members.find(m => m.id === memberId);
+    if (!member) throw new Error('Member not found.');
+    if (this.currentRole !== 'CEO' && (!this.currentMember || this.currentMember.id !== memberId)) {
+      throw new Error('Unauthorized to change this member PIN.');
+    }
+    const cleanPin = String(newPin).trim();
+    if (!/^\d{4}$/.test(cleanPin)) {
+      throw new Error('PIN must be exactly 4 digits.');
+    }
+    member.pin = cleanPin;
+    this.saveState();
+    if (this.currentMember && this.currentMember.id === memberId) {
+      this.currentMember.pin = cleanPin;
+      localStorage.setItem('ANNGAN_AUTH_SESSION', JSON.stringify(this.currentMember));
+    }
+    return true;
   }
 
   updateCloudSyncBadge(isActive, errorMsg = '') {
@@ -624,47 +762,58 @@ class MghCrmStore {
     return transaction;
   }
 
-  // CEO Approval Action
+  // CEO Approval Action (Strictly Gated to CEO)
   processApproval(trxId, action, rejectionNotes = '') {
+    if (this.currentRole !== 'CEO') {
+      alert('Access Denied: Only the CEO is authorized to approve or reject file issuances.');
+      return false;
+    }
     const trx = this.transactions.find(t => t.id === trxId);
     if (!trx) return false;
 
+    const approverTitle = this.currentMember ? `${this.currentMember.name} (CEO)` : 'CEO (Executive Gate)';
     if (action === 'approve') {
       trx.approvalStatus = 'approved';
-      trx.approvedBy = 'CEO (Executive Digital Gate)';
+      trx.approvedBy = approverTitle;
       trx.approvedAt = new Date().toISOString();
       this.sendPushNotification(
         '✅ File Issuance Approved',
-        `Transaction ${trx.id} signed off by CEO. Files officially released.`
+        `Transaction ${trx.id} signed off by ${approverTitle}. Files officially released.`
       );
     } else if (action === 'reject') {
       trx.approvalStatus = 'rejected';
-      trx.approvedBy = `CEO (Rejected: ${rejectionNotes || 'Not cleared'})`;
+      trx.approvedBy = `${approverTitle} (Rejected: ${rejectionNotes || 'Not cleared'})`;
       trx.approvedAt = new Date().toISOString();
       trx.rejectionReason = rejectionNotes;
       this.sendPushNotification(
         '❌ File Issuance Rejected',
-        `Transaction ${trx.id} rejected by CEO (${rejectionNotes || 'Unverified'}).`
+        `Transaction ${trx.id} rejected by ${approverTitle} (${rejectionNotes || 'Unverified'}).`
       );
     }
     this.saveState();
     return true;
   }
 
-  // Update Daily Rates (Admin & CEO Only)
-  updateRates(newRates, updaterName = 'CEO') {
+  // Update Daily Rates (Strictly Gated to CEO)
+  updateRates(newRates, updaterName = null) {
+    if (this.currentRole !== 'CEO') {
+      throw new Error('Access Denied: Only the CEO can calibrate daily market rates.');
+    }
+    const author = updaterName || (this.currentMember ? this.currentMember.name : 'CEO');
     const changes = [];
     for (const cat in newRates) {
-      if (this.rates[cat] !== newRates[cat]) {
-        changes.push(`${cat}: PKR ${this.rates[cat].toLocaleString()} -> PKR ${newRates[cat].toLocaleString()}`);
-        this.rates[cat] = Number(newRates[cat]);
+      if (this.rates[cat] !== undefined && this.rates[cat] !== newRates[cat]) {
+        const oldVal = Number(this.rates[cat]) || 0;
+        const newVal = Number(newRates[cat]) || 0;
+        changes.push(`${cat}: PKR ${oldVal.toLocaleString()} -> PKR ${newVal.toLocaleString()}`);
+        this.rates[cat] = newVal;
       }
     }
 
     if (changes.length > 0) {
       this.rateAuditLog.unshift({
         date: new Date().toLocaleString('en-PK'),
-        updatedBy: updaterName,
+        updatedBy: author,
         changes: changes.join(' | ')
       });
       this.saveState();
