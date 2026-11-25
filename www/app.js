@@ -238,7 +238,8 @@ class MghCrmStore {
       // Listen for remote updates from other devices (2-way live sync)
       this.cloudDocRef = this.db.collection('anngan_ledger').doc('live_state');
       this.cloudDocRef.onSnapshot(doc => {
-        if (doc.exists) {
+        const exists = typeof doc.exists === 'function' ? doc.exists() : doc.exists;
+        if (exists) {
           const remoteData = doc.data();
           if (remoteData && remoteData.lastUpdated && remoteData.lastUpdated !== this.lastLocalSaveTime) {
             console.log('🔄 Live cloud update received from remote device!');
