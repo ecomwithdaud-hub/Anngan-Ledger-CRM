@@ -135,13 +135,31 @@ const DEFAULT_TRANSACTIONS = [
   }
 ];
 
+// Embedded Firebase Configuration for Instant Cloud Sync
+const DEFAULT_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAL6xlzX6_e0qfZ_Wwoeptiq7O5tlFHoFU",
+  authDomain: "anngan-ledger-crm.firebaseapp.com",
+  projectId: "anngan-ledger-crm",
+  storageBucket: "anngan-ledger-crm.firebasestorage.app",
+  messagingSenderId: "768231021",
+  appId: "1:768231021:web:c9585108780e647995e164",
+  measurementId: "G-W4WHSB081K"
+};
+
 // App State Management
 class MghCrmStore {
   constructor() {
     this.storageKey = 'ANNGAN_CRM_STATE_V2';
     this.currentRole = 'CEO'; // 'CEO' or 'Admin'
     this.activeTab = 'dashboard';
+    this.db = null;
+    this.cloudDocRef = null;
+    this.isCloudSyncActive = false;
+    this.lastLocalSaveTime = null;
     this.loadState();
+    if (typeof window !== 'undefined') {
+      setTimeout(() => this.initFirestoreSync(), 250);
+    }
   }
 
   loadState() {
@@ -161,7 +179,7 @@ class MghCrmStore {
         });
         this.initialStock = parsed.initialStock || { ...DEFAULT_INITIAL_STOCK };
         this.ceoPhone = parsed.ceoPhone || '+923005123456';
-        this.firebaseConfig = parsed.firebaseConfig || null;
+        this.firebaseConfig = parsed.firebaseConfig || { ...DEFAULT_FIREBASE_CONFIG };
         this.notificationsEnabled = parsed.notificationsEnabled || false;
         this.rateAuditLog = parsed.rateAuditLog || [
           { date: '2026-11-20 09:00', updatedBy: 'CEO', changes: 'Initial market rates calibrated for November cycle' }
@@ -178,7 +196,7 @@ class MghCrmStore {
     this.transactions = [...DEFAULT_TRANSACTIONS];
     this.initialStock = { ...DEFAULT_INITIAL_STOCK };
     this.ceoPhone = '+923005123456';
-    this.firebaseConfig = null;
+    this.firebaseConfig = { ...DEFAULT_FIREBASE_CONFIG };
     this.notificationsEnabled = false;
     this.rateAuditLog = [
       { date: '2026-11-20 09:00', updatedBy: 'CEO', changes: 'Initial market rates calibrated for November cycle' }
@@ -198,6 +216,117 @@ class MghCrmStore {
       rateAuditLog: this.rateAuditLog
     };
     localStorage.setItem(this.storageKey, JSON.stringify(data));
+    this.pushToCloud();
+  }
+
+  // Real-Time Firebase Firestore Cloud Sync Engine
+  initFirestoreSync() {
+    if (!this.firebaseConfig || !this.firebaseConfig.projectId) return;
+    try {
+      if (typeof firebase === 'undefined') {
+        console.warn('Firebase SDK not loaded.');
+        return;
+      }
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(this.firebaseConfig);
+      }
+      this.db = firebase.firestore();
+      this.isCloudSyncActive = true;
+      this.updateCloudSyncBadge(true);
+
+      // Listen for remote updates from other devices (2-way live sync)
+      this.cloudDocRef = this.db.collection('anngan_ledger').doc('live_state');
+      this.cloudDocRef.onSnapshot(doc => {
+        if (doc.exists) {
+          const remoteData = doc.data();
+          if (remoteData && remoteData.lastUpdated && remoteData.lastUpdated !== this.lastLocalSaveTime) {
+            console.log('🔄 Live cloud update received from remote device!');
+            this.rates = remoteData.rates || this.rates;
+            this.dealers = remoteData.dealers || this.dealers;
+            this.transactions = remoteData.transactions || this.transactions;
+            this.initialStock = remoteData.initialStock || this.initialStock;
+            this.rateAuditLog = remoteData.rateAuditLog || this.rateAuditLog;
+
+            // Cache locally
+            localStorage.setItem(this.storageKey, JSON.stringify({
+              rates: this.rates,
+              dealers: this.dealers,
+              transactions: this.transactions,
+              initialStock: this.initialStock,
+              ceoPhone: this.ceoPhone,
+              firebaseConfig: this.firebaseConfig,
+              notificationsEnabled: this.notificationsEnabled,
+              rateAuditLog: this.rateAuditLog
+            }));
+
+            if (typeof window !== 'undefined' && typeof window.renderAll === 'function') {
+              window.renderAll();
+            }
+            if (typeof window !== 'undefined' && typeof window.showToast === 'function') {
+              window.showToast('Cloud Sync: Updated live with records from remote device!');
+            }
+          }
+        } else {
+          // If Firestore collection/document is new, automatically seed it with initial state
+          this.pushToCloud();
+        }
+      }, err => {
+        console.warn('Firestore snapshot error:', err);
+        this.updateCloudSyncBadge(false, err.message);
+      });
+    } catch (err) {
+      console.error('Failed to initialize Firebase Firestore:', err);
+      this.updateCloudSyncBadge(false, err.message);
+    }
+  }
+
+  pushToCloud() {
+    if (!this.db || !this.cloudDocRef) return;
+    this.lastLocalSaveTime = new Date().toISOString();
+    const payload = {
+      rates: this.rates,
+      dealers: this.dealers,
+      transactions: this.transactions,
+      initialStock: this.initialStock,
+      rateAuditLog: this.rateAuditLog,
+      lastUpdated: this.lastLocalSaveTime
+    };
+
+    this.cloudDocRef.set(payload, { merge: true })
+      .then(() => {
+        this.updateCloudSyncBadge(true);
+      })
+      .catch(err => {
+        console.warn('Failed to push state to Firestore:', err);
+        this.updateCloudSyncBadge(false, err.message);
+      });
+  }
+
+  updateCloudSyncBadge(isActive, errorMsg = '') {
+    if (typeof document === 'undefined') return;
+    const badge = document.getElementById('live-cloud-badge');
+    const statusText = document.getElementById('cloud-sync-status-text');
+    const statusBadge = document.getElementById('cloud-sync-badge-status');
+
+    if (badge) {
+      if (isActive) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Live Cloud Synced`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local Offline`;
+      }
+    }
+    if (statusBadge) {
+      statusBadge.className = isActive ? 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800' : 'px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800';
+      statusBadge.innerText = isActive ? 'Cloud Synced' : 'Local Offline';
+    }
+    if (statusText) {
+      statusText.innerHTML = isActive
+        ? `<span class="text-emerald-700 font-bold flex items-center gap-1.5"><i class="fa-solid fa-cloud-check text-emerald-600"></i> Firestore Connected & Live Synced (anngan-ledger-crm)</span>`
+        : `<span class="text-amber-800 font-semibold flex items-center gap-1.5"><i class="fa-solid fa-cloud-slash text-amber-600"></i> Local Storage Mode ${errorMsg ? '(' + errorMsg + ')' : ''}</span>`;
+    }
   }
 
   // Push Notifications API
