@@ -742,11 +742,11 @@
 
   <!-- MODAL: LOG NEW TRANSACTION -->
   <div id="modal-transaction" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl modal-content max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl modal-content max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center pb-4 border-b border-slate-100">
         <div>
           <h3 class="text-lg font-extrabold text-slate-900 font-heading">Record New File Transaction</h3>
-          <p class="text-xs text-slate-500">Standardized intake & issuance entry with real-time serial duplicate guard.</p>
+          <p class="text-xs text-slate-500">Standardized intake, issuance & two-way exchange trade with real-time valuation parity.</p>
         </div>
         <button onclick="closeModal('modal-transaction')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
@@ -776,7 +776,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Dealer / Submitter Name *</label>
-            <input type="text" id="trx-dealer" list="dealers-datalist" required placeholder="e.g. Al-Madina Real Estate" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+            <input type="text" id="trx-dealer" list="dealers-datalist" required placeholder="e.g. Al-Madina Real Estate" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-mgh-600 focus:outline-none font-medium">
             <datalist id="dealers-datalist">
               <option value="Al-Madina Real Estate">
               <option value="Chaudhry & Sons Builders">
@@ -787,44 +787,202 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Contact Phone Number *</label>
-            <input type="text" id="trx-contact" required placeholder="+92 300 1234567" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+            <input type="text" id="trx-contact" required placeholder="+92 300 1234567" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-mgh-600 focus:outline-none font-medium">
           </div>
         </div>
 
-        <!-- File Category and Quantity -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">File Category *</label>
-            <select id="trx-category" onchange="updateTrxRatePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-medium focus:ring-2 focus:ring-mgh-600 focus:outline-none">
-              <option value="1 Kanal File">1 Kanal File</option>
-              <option value="10 Marla File">10 Marla File</option>
-              <option value="Green Slip">Green Slip</option>
-              <option value="Submission File">Submission File</option>
-              <option value="Open File">Open File</option>
-              <option value="Zamindar File">Zamindar File</option>
-              <option value="Affidavit File">Affidavit File</option>
-            </select>
+        <!-- STANDARD FILE SECTION (For Intake & Issuance) -->
+        <div id="standard-file-section" class="space-y-4">
+          <!-- File Category and Quantity -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">File Category *</label>
+              <select id="trx-category" onchange="updateTrxRatePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-medium focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+                <option value="1 Kanal File">1 Kanal File</option>
+                <option value="10 Marla File">10 Marla File</option>
+                <option value="Green Slip">Green Slip</option>
+                <option value="Submission File">Submission File</option>
+                <option value="Open File">Open File</option>
+                <option value="Zamindar File">Zamindar File</option>
+                <option value="Affidavit File">Affidavit File</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Quantity *</label>
+              <input type="number" id="trx-qty" value="1" min="1" required oninput="updateTrxRatePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-mgh-600 focus:outline-none font-bold">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Total Valuation</label>
+              <div id="trx-total-val" class="w-full bg-slate-100 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800">PKR 4,200,000</div>
+            </div>
           </div>
+
+          <!-- Serial Numbers & Duplicate Guard Validation -->
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Quantity *</label>
-            <input type="number" id="trx-qty" value="1" min="1" required oninput="updateTrxRatePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Total Valuation</label>
-            <div id="trx-total-val" class="w-full bg-slate-100 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800">PKR 4,200,000</div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="block font-semibold text-slate-700">File Serial Numbers (Comma or line separated) *</label>
+              <span class="text-[11px] text-mgh-700 font-semibold"><i class="fa-solid fa-shield-halved"></i> Duplicate Guard Active</span>
+            </div>
+            <textarea id="trx-serials" rows="2" required placeholder="e.g. MGH-KN-1029, MGH-KN-1030" oninput="validateSerialsInput()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-mono text-xs focus:ring-2 focus:ring-mgh-600 focus:outline-none"></textarea>
           </div>
         </div>
 
-        <!-- Serial Numbers & Duplicate Guard Validation -->
-        <div>
-          <div class="flex justify-between items-center mb-1">
-            <label class="block font-semibold text-slate-700">File Serial Numbers (Comma or line separated) *</label>
-            <span class="text-[11px] text-mgh-700 font-semibold"><i class="fa-solid fa-shield-halved"></i> Duplicate Guard Active</span>
+        <!-- TWO-WAY FILE EXCHANGE TRADE SECTION (Only for Exchange Mode) -->
+        <div id="exchange-trade-section" class="hidden space-y-4">
+          <!-- Interactive Exchange Matrix Header Banner -->
+          <div class="bg-gradient-to-r from-purple-900 via-indigo-950 to-slate-900 text-white p-3.5 rounded-xl border border-purple-500/30 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-purple-500/30 border border-purple-400/40 flex items-center justify-center text-amber-300 font-bold">
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-xs sm:text-sm text-white font-heading">Two-Way File Exchange Matrix & Parity Engine</h4>
+                <p class="text-[10px] text-purple-200">Submit multi-file batches & receive target files with real-time deficit/surplus cash settlement.</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-400/20 text-purple-200 border border-purple-400/30 hidden sm:inline-block">
+              Auto-Parity Active
+            </span>
           </div>
-          <textarea id="trx-serials" rows="2" required placeholder="e.g. MGH-KN-1029, MGH-KN-1030" oninput="validateSerialsInput()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-mono text-xs focus:ring-2 focus:ring-mgh-600 focus:outline-none"></textarea>
-          <div id="serial-error-box" class="hidden mt-1.5 p-2 rounded bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold flex items-center gap-1.5">
-            <i class="fa-solid fa-triangle-exclamation"></i> <span id="serial-error-text">Duplicate serial detected!</span>
+
+          <!-- Side-by-Side Trade Columns -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            
+            <!-- LEFT PANEL: Files Received from Dealer (Incoming / Submitted) -->
+            <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-3">
+              <div class="flex justify-between items-center pb-2 border-b border-emerald-200">
+                <span class="font-bold text-xs text-emerald-950 flex items-center gap-1.5">
+                  <i class="fa-solid fa-arrow-down-left text-emerald-600"></i>
+                  1. Files Received from Dealer (In)
+                </span>
+                <span class="text-[10px] font-bold bg-emerald-200 text-emerald-900 px-1.5 py-0.5 rounded">
+                  Stock Intake
+                </span>
+              </div>
+
+              <!-- Category In -->
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Category Submitted *</label>
+                <select id="exchange-cat-in" onchange="runExchangeCalculator()" class="w-full bg-white border border-emerald-300 rounded-lg p-2 font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                  <option value="Green Slip" selected>Green Slip (Single Page / Slip)</option>
+                  <option value="10 Marla File">10 Marla File</option>
+                  <option value="1 Kanal File">1 Kanal File</option>
+                  <option value="Submission File">Submission File</option>
+                  <option value="Open File">Open File</option>
+                  <option value="Zamindar File">Zamindar File</option>
+                  <option value="Affidavit File">Affidavit File</option>
+                </select>
+              </div>
+
+              <!-- Quantity In & Rate -->
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Quantity Received *</label>
+                  <input type="number" id="exchange-qty-in" value="10" min="1" oninput="runExchangeCalculator()" class="w-full bg-white border border-emerald-300 rounded-lg p-2 font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Rate Applied (PKR)</label>
+                  <input type="number" id="exchange-rate-in" oninput="runExchangeCalculator(true)" class="w-full bg-white border border-emerald-300 rounded-lg p-2 font-bold text-slate-800 text-right focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+              </div>
+
+              <!-- Subtotal Value In -->
+              <div class="bg-white border border-emerald-200 rounded-lg p-2.5 flex justify-between items-center">
+                <span class="text-xs text-slate-600 font-medium">Total Incoming Valuation:</span>
+                <strong id="exchange-val-in" class="text-sm font-extrabold text-emerald-800 font-heading">PKR 3,100,000</strong>
+              </div>
+
+              <!-- Incoming Serials -->
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <label class="block font-semibold text-slate-700">Incoming Serial Numbers *</label>
+                  <span id="badge-serials-in-count" class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.2 rounded">0 entered</span>
+                </div>
+                <textarea id="exchange-serials-in" rows="2" placeholder="e.g. GN-001, GN-002, GN-003..." oninput="validateExchangeSerialsInput()" class="w-full bg-white border border-emerald-300 rounded-lg p-2 font-mono text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+              </div>
+            </div>
+
+            <!-- RIGHT PANEL: Files Issued in Return (Outgoing / Released) -->
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-3">
+              <div class="flex justify-between items-center pb-2 border-b border-amber-200">
+                <span class="font-bold text-xs text-amber-950 flex items-center gap-1.5">
+                  <i class="fa-solid fa-arrow-up-right text-amber-600"></i>
+                  2. Files Issued in Return (Out)
+                </span>
+                <span class="text-[10px] font-bold bg-amber-200 text-amber-900 px-1.5 py-0.5 rounded">
+                  Stock Out (CEO Gate)
+                </span>
+              </div>
+
+              <!-- Category Out -->
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Category to Issue *</label>
+                <select id="exchange-cat-out" onchange="runExchangeCalculator()" class="w-full bg-white border border-amber-300 rounded-lg p-2 font-semibold text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                  <option value="1 Kanal File" selected>1 Kanal File</option>
+                  <option value="10 Marla File">10 Marla File</option>
+                  <option value="Green Slip">Green Slip</option>
+                  <option value="Submission File">Submission File</option>
+                  <option value="Open File">Open File</option>
+                  <option value="Zamindar File">Zamindar File</option>
+                  <option value="Affidavit File">Affidavit File</option>
+                </select>
+              </div>
+
+              <!-- Quantity Out & Rate -->
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Quantity to Release *</label>
+                  <input type="number" id="exchange-qty-out" value="1" min="1" oninput="runExchangeCalculator()" class="w-full bg-white border border-amber-300 rounded-lg p-2 font-bold text-slate-900 focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Rate Applied (PKR)</label>
+                  <input type="number" id="exchange-rate-out" oninput="runExchangeCalculator(true)" class="w-full bg-white border border-amber-300 rounded-lg p-2 font-bold text-slate-800 text-right focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                </div>
+              </div>
+
+              <!-- Subtotal Value Out -->
+              <div class="bg-white border border-amber-200 rounded-lg p-2.5 flex justify-between items-center">
+                <span class="text-xs text-slate-600 font-medium">Total Outgoing Valuation:</span>
+                <strong id="exchange-val-out" class="text-sm font-extrabold text-amber-900 font-heading">PKR 4,200,000</strong>
+              </div>
+
+              <!-- Outgoing Serials -->
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <label class="block font-semibold text-slate-700">Outgoing Serial Numbers *</label>
+                  <span id="badge-serials-out-count" class="text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded">0 entered</span>
+                </div>
+                <textarea id="exchange-serials-out" rows="2" placeholder="e.g. MGH-KN-1029, MGH-KN-1030..." oninput="validateExchangeSerialsInput()" class="w-full bg-white border border-amber-300 rounded-lg p-2 font-mono text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
+              </div>
+            </div>
           </div>
+
+          <!-- Dynamic Strategy Parity Card -->
+          <div id="exchange-strategy-card" class="p-3.5 rounded-xl border bg-slate-50 transition space-y-2">
+            <!-- Populated dynamically by runExchangeCalculator -->
+          </div>
+
+          <!-- Quick Trade Helper Buttons (1-Click Strategy Presets) -->
+          <div class="bg-purple-50/60 border border-purple-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="font-bold text-purple-950 flex items-center gap-1.5">
+              <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i> Smart Settlement Strategies:
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="autoOptimizeExchange('max_files')" class="px-2.5 py-1 bg-white hover:bg-purple-100 text-purple-900 font-semibold border border-purple-300 rounded-lg transition" title="Give maximum whole files possible and refund remaining cash">
+                <i class="fa-solid fa-layer-group text-purple-600"></i> Max Whole Files + Refund
+              </button>
+              <button type="button" onclick="autoOptimizeExchange('round_up')" class="px-2.5 py-1 bg-white hover:bg-purple-100 text-purple-900 font-semibold border border-purple-300 rounded-lg transition" title="Round up to next whole file with dealer paying difference">
+                <i class="fa-solid fa-arrow-up-right-dots text-purple-600"></i> Round Up + Dealer Top-Up
+              </button>
+              <button type="button" onclick="autoOptimizeExchange('alternate_10m')" class="px-2.5 py-1 bg-white hover:bg-purple-100 text-purple-900 font-semibold border border-purple-300 rounded-lg transition" title="Switch target to 10 Marla Files for balanced trade">
+                <i class="fa-solid fa-shuffle text-purple-600"></i> Try 10 Marla Files
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="serial-error-box" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation"></i> <span id="serial-error-text">Duplicate serial detected!</span>
         </div>
 
         <!-- Payment Mode & Details -->
@@ -1387,6 +1545,11 @@ npx cap open android</pre>
       recent.forEach(t => {
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50/60';
+        const isExchange = t.type === 'exchange';
+        const fileDisplay = isExchange 
+          ? `<div class="font-bold text-purple-900">${t.quantityIn || 1}x ${t.categoryIn || 'In'} ➔ ${t.quantity}x ${t.category}</div>`
+          : `<span class="font-medium">${t.quantity}x ${t.category}</span>`;
+
         tr.innerHTML = `
           <td class="py-2.5 font-medium text-slate-700">
             <span class="font-bold block">${t.id}</span>
@@ -1394,7 +1557,7 @@ npx cap open android</pre>
           </td>
           <td class="py-2.5 font-semibold text-slate-800">${t.dealerName}</td>
           <td class="py-2.5">
-            <span class="font-medium">${t.quantity}x ${t.category}</span>
+            ${fileDisplay}
             <span class="block text-[10px] ${t.type === 'intake' ? 'text-emerald-600 font-bold' : t.type === 'issuance' ? 'text-amber-700 font-bold' : 'text-purple-600 font-bold'} uppercase">${t.type}</span>
           </td>
           <td class="py-2.5 font-bold text-slate-900">${MghCrmStore.formatPKR(t.totalValue)}</td>
@@ -1422,10 +1585,10 @@ npx cap open android</pre>
 
       const filtered = store.transactions.filter(t => {
         if (type !== 'all' && t.type !== type) return false;
-        if (cat !== 'all' && t.category !== cat) return false;
+        if (cat !== 'all' && t.category !== cat && t.categoryIn !== cat) return false;
         if (status !== 'all' && t.approvalStatus !== status) return false;
         if (search) {
-          const sMatch = (t.dealerName + ' ' + t.id + ' ' + (t.serials ? t.serials.join(' ') : '')).toLowerCase();
+          const sMatch = (t.dealerName + ' ' + t.id + ' ' + (t.serials ? t.serials.join(' ') : '') + ' ' + (t.serialsIn ? t.serialsIn.join(' ') : '')).toLowerCase();
           if (!sMatch.includes(search)) return false;
         }
         return true;
@@ -1439,8 +1602,42 @@ npx cap open android</pre>
       filtered.forEach(t => {
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50 transition';
-        const serialsDisplay = (t.serials && t.serials.length) ? t.serials.slice(0, 3).join(', ') + (t.serials.length > 3 ? ` +${t.serials.length - 3} more` : '') : '—';
+        const isExchange = t.type === 'exchange';
         
+        let categoryDisplay = `<span class="font-semibold text-slate-700">${t.quantity}x ${t.category}</span>`;
+        let serialsDisplay = (t.serials && t.serials.length) ? t.serials.slice(0, 3).join(', ') + (t.serials.length > 3 ? ` +${t.serials.length - 3} more` : '') : '—';
+        let cashDisplay = `
+          <span class="font-semibold block text-slate-700">${t.paymentMode}</span>
+          <span class="text-[10px] text-slate-500">Recv: ${MghCrmStore.formatPKR(t.cashReceived)}</span>
+        `;
+
+        if (isExchange) {
+          categoryDisplay = `
+            <div>
+              <div class="font-bold text-purple-950 flex items-center gap-1">
+                <span>${t.quantityIn || 1}x ${t.categoryIn || 'In'}</span>
+                <i class="fa-solid fa-arrow-right text-[9px] text-purple-500"></i>
+                <span>${t.quantity}x ${t.category}</span>
+              </div>
+              <div class="text-[10px] text-slate-400">In: ${MghCrmStore.formatPKR(t.totalValueIn || 0)}</div>
+            </div>
+          `;
+          serialsDisplay = `
+            <div class="space-y-0.5 font-mono text-[10px]">
+              <div title="Incoming Serials Received"><span class="text-emerald-700 font-bold">In:</span> ${(t.serialsIn && t.serialsIn.length) ? t.serialsIn.slice(0, 2).join(', ') + (t.serialsIn.length > 2 ? ` (+${t.serialsIn.length - 2})` : '') : 'None'}</div>
+              <div title="Outgoing Serials Released"><span class="text-amber-700 font-bold">Out:</span> ${(t.serials && t.serials.length) ? t.serials.slice(0, 2).join(', ') + (t.serials.length > 2 ? ` (+${t.serials.length - 2})` : '') : 'None'}</div>
+            </div>
+          `;
+          cashDisplay = `
+            <div>
+              <span class="font-semibold block text-slate-700">${t.paymentMode}</span>
+              ${t.cashReceived > 0 ? `<span class="text-[10px] text-emerald-700 font-bold block">+Recv: ${MghCrmStore.formatPKR(t.cashReceived)}</span>` : ''}
+              ${t.cashPaid > 0 ? `<span class="text-[10px] text-rose-700 font-bold block">-Paid: ${MghCrmStore.formatPKR(t.cashPaid)}</span>` : ''}
+              ${t.cashReceived === 0 && t.cashPaid === 0 ? `<span class="text-[10px] text-purple-700 font-bold block">Even Swap</span>` : ''}
+            </div>
+          `;
+        }
+
         tr.innerHTML = `
           <td class="p-3">
             <strong class="text-slate-800 block">${t.id}</strong>
@@ -1456,14 +1653,11 @@ npx cap open android</pre>
               t.type === 'issuance' ? 'bg-amber-100 text-amber-800' : 'bg-purple-100 text-purple-800'
             } uppercase">${t.type}</span>
           </td>
-          <td class="p-3 font-semibold text-slate-700">${t.quantity}x ${t.category}</td>
+          <td class="p-3">${categoryDisplay}</td>
           <td class="p-3 font-medium text-slate-600">${MghCrmStore.formatPKR(t.rateApplied)}</td>
           <td class="p-3 font-extrabold text-slate-900">${MghCrmStore.formatPKR(t.totalValue)}</td>
-          <td class="p-3">
-            <span class="font-semibold block text-slate-700">${t.paymentMode}</span>
-            <span class="text-[10px] text-slate-500">Recv: ${MghCrmStore.formatPKR(t.cashReceived)}</span>
-          </td>
-          <td class="p-3 font-mono text-[11px] text-slate-600">${serialsDisplay}</td>
+          <td class="p-3">${cashDisplay}</td>
+          <td class="p-3">${serialsDisplay}</td>
           <td class="p-3">
             <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
               t.approvalStatus === 'approved' ? 'bg-emerald-100 text-emerald-800' :
@@ -1533,14 +1727,30 @@ npx cap open android</pre>
           `;
         }
 
-        item.innerHTML = `
-          <div class="space-y-1">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-extrabold text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded">${t.id}</span>
-              <span class="text-xs text-slate-500">${new Date(t.date).toLocaleString('en-PK')}</span>
-              <span class="text-[10px] uppercase font-bold text-rose-700 bg-rose-100 px-1.5 py-0.5 rounded">Security Gate Locked</span>
+        const isExchange = t.type === 'exchange';
+        const serialsOutList = (t.serials && t.serials.length) ? t.serials.join(', ') : 'Not assigned';
+        const serialsInList = (t.serialsIn && t.serialsIn.length) ? t.serialsIn.join(', ') : 'None specified';
+
+        let tradeDetailHtml = '';
+        if (isExchange) {
+          tradeDetailHtml = `
+            <div class="bg-purple-100/70 border border-purple-200 rounded-lg p-2.5 my-1.5 text-xs text-purple-950">
+              <div class="font-bold flex items-center gap-1.5 mb-1 flex-wrap">
+                <span class="text-emerald-800"><i class="fa-solid fa-arrow-down-left"></i> Received In: ${t.quantityIn || 1}x ${t.categoryIn} (${MghCrmStore.formatPKR(t.totalValueIn || 0)})</span>
+                <span class="text-purple-400">➔</span>
+                <span class="text-amber-900"><i class="fa-solid fa-arrow-up-right"></i> Issue Out: ${t.quantity}x ${t.category} (${MghCrmStore.formatPKR(t.totalValue)})</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono text-slate-600 mt-1">
+                <div><strong class="text-emerald-700">Serials In:</strong> ${serialsInList}</div>
+                <div><strong class="text-amber-700">Serials Out (CEO Gate):</strong> ${serialsOutList}</div>
+              </div>
+              <div class="text-[11px] mt-1 text-purple-900 font-semibold">
+                Cash Settlement: ${t.cashReceived > 0 ? `Dealer pays PKR ${MghCrmStore.formatPKR(t.cashReceived)}` : (t.cashPaid > 0 ? `Office refunds PKR ${MghCrmStore.formatPKR(t.cashPaid)}` : 'Exact Parity')} (${t.paymentMode})
+              </div>
             </div>
-            <h4 class="font-bold text-slate-900 text-sm">Dealer: ${t.dealerName} (${t.contact})</h4>
+          `;
+        } else {
+          tradeDetailHtml = `
             <div class="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
               <span><strong>Category:</strong> ${t.quantity}x ${t.category}</span>
               <span><strong>Locked Rate:</strong> ${MghCrmStore.formatPKR(t.rateApplied)}</span>
@@ -1548,8 +1758,22 @@ npx cap open android</pre>
               <span><strong>Payment:</strong> ${t.paymentMode}</span>
             </div>
             <div class="text-xs font-mono text-slate-500 mt-1">
-              <strong>Serials to Issue:</strong> ${(t.serials && t.serials.length) ? t.serials.join(', ') : 'Not assigned'}
+              <strong>Serials to Issue:</strong> ${serialsOutList}
             </div>
+          `;
+        }
+
+        item.innerHTML = `
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold ${isExchange ? 'text-purple-900 bg-purple-200' : 'text-amber-900 bg-amber-200/80'} px-2 py-0.5 rounded">${t.id}</span>
+              <span class="text-xs text-slate-500">${new Date(t.date).toLocaleString('en-PK')}</span>
+              <span class="text-[10px] uppercase font-bold ${isExchange ? 'text-purple-800 bg-purple-100' : 'text-rose-700 bg-rose-100'} px-1.5 py-0.5 rounded">
+                ${isExchange ? 'Two-Way File Exchange Gate' : 'Security Gate Locked'}
+              </span>
+            </div>
+            <h4 class="font-bold text-slate-900 text-sm">Dealer: ${t.dealerName} (${t.contact})</h4>
+            ${tradeDetailHtml}
             <div class="text-[11px] text-slate-500 italic">Notes: ${t.remarks || 'None'}</div>
           </div>
           ${actionButtonsHtml}
@@ -1731,32 +1955,28 @@ npx cap open android</pre>
 
       openNewTransactionModal();
       // Set to exchange
-      document.querySelector('input[name="trxType"][value="exchange"]').checked = true;
+      const radioExchange = document.querySelector('input[name="trxType"][value="exchange"]');
+      if (radioExchange) radioExchange.checked = true;
       toggleTrxTypeFields();
 
-      document.getElementById('trx-category').value = outCat;
-      document.getElementById('trx-qty').value = outQty;
-      updateTrxRatePreview();
+      const elCatIn = document.getElementById('exchange-cat-in');
+      const elQtyIn = document.getElementById('exchange-qty-in');
+      const elCatOut = document.getElementById('exchange-cat-out');
+      const elQtyOut = document.getElementById('exchange-qty-out');
 
-      const inTotal = inQty * (window.mghStore.rates[inCat] || 0);
-      const outTotal = outQty * (window.mghStore.rates[outCat] || 0);
-      const diff = inTotal - outTotal;
+      if (elCatIn) elCatIn.value = inCat;
+      if (elQtyIn) elQtyIn.value = inQty;
+      if (elCatOut) elCatOut.value = outCat;
+      if (elQtyOut) elQtyOut.value = outQty;
 
-      if (diff > 0) {
-        document.getElementById('trx-cash-out').value = diff;
-        document.getElementById('trx-cash-in').value = 0;
-      } else if (diff < 0) {
-        document.getElementById('trx-cash-in').value = Math.abs(diff);
-        document.getElementById('trx-cash-out').value = 0;
-      }
-
-      document.getElementById('trx-remarks').value = `Exchange trade: ${inQty}x ${inCat} submitted for ${outQty}x ${outCat}. Difference settled.`;
+      runExchangeCalculator();
     }
 
     // New Transaction Handlers
     function openNewTransactionModal() {
       document.getElementById('form-transaction').reset();
-      document.querySelector('input[name="trxType"][value="intake"]').checked = true;
+      const radioIntake = document.querySelector('input[name="trxType"][value="intake"]');
+      if (radioIntake) radioIntake.checked = true;
       toggleTrxTypeFields();
       updateTrxRatePreview();
       validateSerialsInput();
@@ -1765,7 +1985,43 @@ npx cap open android</pre>
 
     function toggleTrxTypeFields() {
       const type = document.querySelector('input[name="trxType"]:checked').value;
-      // You can customize labels or helpers if needed
+      const stdSection = document.getElementById('standard-file-section');
+      const exchSection = document.getElementById('exchange-trade-section');
+      const catInput = document.getElementById('trx-category');
+      const qtyInput = document.getElementById('trx-qty');
+      const serialsInput = document.getElementById('trx-serials');
+      const errBox = document.getElementById('serial-error-box');
+      if (errBox) errBox.classList.add('hidden');
+
+      if (type === 'exchange') {
+        if (stdSection) stdSection.classList.add('hidden');
+        if (exchSection) exchSection.classList.remove('hidden');
+        if (catInput) catInput.required = false;
+        if (qtyInput) qtyInput.required = false;
+        if (serialsInput) serialsInput.required = false;
+
+        const exSerialsIn = document.getElementById('exchange-serials-in');
+        const exSerialsOut = document.getElementById('exchange-serials-out');
+        if (exSerialsIn) exSerialsIn.required = true;
+        if (exSerialsOut) exSerialsOut.required = true;
+
+        runExchangeCalculator();
+        validateExchangeSerialsInput();
+      } else {
+        if (stdSection) stdSection.classList.remove('hidden');
+        if (exchSection) exchSection.classList.add('hidden');
+        if (catInput) catInput.required = true;
+        if (qtyInput) qtyInput.required = true;
+        if (serialsInput) serialsInput.required = true;
+
+        const exSerialsIn = document.getElementById('exchange-serials-in');
+        const exSerialsOut = document.getElementById('exchange-serials-out');
+        if (exSerialsIn) exSerialsIn.required = false;
+        if (exSerialsOut) exSerialsOut.required = false;
+
+        updateTrxRatePreview();
+        validateSerialsInput();
+      }
     }
 
     function updateTrxRatePreview() {
@@ -1774,6 +2030,150 @@ npx cap open android</pre>
       const rate = window.mghStore.rates[cat] || 0;
       const total = qty * rate;
       document.getElementById('trx-total-val').innerText = MghCrmStore.formatPKR(total);
+    }
+
+    // Run Two-Way Exchange Calculator & Strategy Parity Engine
+    function runExchangeCalculator(manualRate = false) {
+      const store = window.mghStore;
+      const catIn = document.getElementById('exchange-cat-in').value;
+      const qtyIn = Number(document.getElementById('exchange-qty-in').value) || 0;
+      const catOut = document.getElementById('exchange-cat-out').value;
+      const qtyOut = Number(document.getElementById('exchange-qty-out').value) || 0;
+
+      const rateInInput = document.getElementById('exchange-rate-in');
+      const rateOutInput = document.getElementById('exchange-rate-out');
+
+      if (!manualRate) {
+        if (rateInInput) rateInInput.value = store.rates[catIn] || 0;
+        if (rateOutInput) rateOutInput.value = store.rates[catOut] || 0;
+      }
+
+      const rateIn = Number(rateInInput.value) || store.rates[catIn] || 0;
+      const rateOut = Number(rateOutInput.value) || store.rates[catOut] || 0;
+
+      const totalIn = qtyIn * rateIn;
+      const totalOut = qtyOut * rateOut;
+      const diff = totalOut - totalIn; // Positive = Outgoing exceeds incoming (Dealer pays). Negative = Incoming exceeds (Dealer refund).
+
+      document.getElementById('exchange-val-in').innerText = MghCrmStore.formatPKR(totalIn);
+      document.getElementById('exchange-val-out').innerText = MghCrmStore.formatPKR(totalOut);
+
+      // Financial Cash Settlement Auto-Link
+      const cashInEl = document.getElementById('trx-cash-in');
+      const cashOutEl = document.getElementById('trx-cash-out');
+      const remarksEl = document.getElementById('trx-remarks');
+
+      const strategyCard = document.getElementById('exchange-strategy-card');
+
+      const ratio = rateIn > 0 ? (rateOut / rateIn).toFixed(2) : 0;
+      const missingFilesEquiv = rateIn > 0 ? (Math.abs(diff) / rateIn).toFixed(1) : 0;
+
+      if (diff > 0) {
+        // DEFICIT / SHORTAGE: Dealer must pay top-up cash to get target files issued
+        if (cashInEl) cashInEl.value = diff;
+        if (cashOutEl) cashOutEl.value = 0;
+        if (remarksEl) remarksEl.value = `Exchange: Received ${qtyIn}x ${catIn} (Val: PKR ${totalIn.toLocaleString()}) for ${qtyOut}x ${catOut} (Val: PKR ${totalOut.toLocaleString()}). Dealer short by PKR ${diff.toLocaleString()} (top-up collected).`;
+
+        strategyCard.className = 'p-3.5 rounded-xl border border-amber-300 bg-amber-50/90 text-amber-950 space-y-2';
+        strategyCard.innerHTML = `
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="font-extrabold text-xs flex items-center gap-1.5 text-amber-900">
+              <i class="fa-solid fa-circle-exclamation text-amber-600"></i>
+              Valuation Deficit: Dealer Must Pay PKR ${MghCrmStore.formatPKR(diff)}
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900">
+              1x ${catOut} = ${ratio}x ${catIn}
+            </span>
+          </div>
+          <p class="text-[11px] leading-relaxed text-amber-900">
+            Dealer submitted <strong>${qtyIn}x ${catIn}</strong> (Valuation: <strong>${MghCrmStore.formatPKR(totalIn)}</strong>) but is taking <strong>${qtyOut}x ${catOut}</strong> (Valuation: <strong>${MghCrmStore.formatPKR(totalOut)}</strong>).
+            The dealer is short of value by <strong>PKR ${MghCrmStore.formatPKR(diff)}</strong> (equivalent to ~<strong>${missingFilesEquiv} unprovided ${catIn}</strong>).
+          </p>
+          <div class="text-[11px] font-semibold text-emerald-800 bg-emerald-100/80 px-2 py-1 rounded inline-block">
+            <i class="fa-solid fa-check text-emerald-600"></i> Auto-settled: PKR ${MghCrmStore.formatPKR(diff)} assigned to "Amount Received (from Dealer)".
+          </div>
+        `;
+      } else if (diff < 0) {
+        // SURPLUS / OVERFLOW: Dealer provided more value than needed. Office refunds excess cash!
+        const absDiff = Math.abs(diff);
+        if (cashInEl) cashInEl.value = 0;
+        if (cashOutEl) cashOutEl.value = absDiff;
+        if (remarksEl) remarksEl.value = `Exchange: Received ${qtyIn}x ${catIn} (Val: PKR ${totalIn.toLocaleString()}) for ${qtyOut}x ${catOut} (Val: PKR ${totalOut.toLocaleString()}). Dealer surplus PKR ${absDiff.toLocaleString()} (office refund).`;
+
+        strategyCard.className = 'p-3.5 rounded-xl border border-emerald-300 bg-emerald-50/90 text-emerald-950 space-y-2';
+        strategyCard.innerHTML = `
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="font-extrabold text-xs flex items-center gap-1.5 text-emerald-900">
+              <i class="fa-solid fa-circle-check text-emerald-600"></i>
+              Valuation Surplus: Office Refunds PKR ${MghCrmStore.formatPKR(absDiff)} to Dealer
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-200 text-emerald-900">
+              1x ${catOut} = ${ratio}x ${catIn}
+            </span>
+          </div>
+          <p class="text-[11px] leading-relaxed text-emerald-900">
+            Dealer submitted <strong>${qtyIn}x ${catIn}</strong> (Valuation: <strong>${MghCrmStore.formatPKR(totalIn)}</strong>) for <strong>${qtyOut}x ${catOut}</strong> (Valuation: <strong>${MghCrmStore.formatPKR(totalOut)}</strong>).
+            Dealer has an excess overflow of <strong>PKR ${MghCrmStore.formatPKR(absDiff)}</strong> (worth ~<strong>${missingFilesEquiv} extra ${catIn}</strong>).
+          </p>
+          <div class="text-[11px] font-semibold text-rose-800 bg-rose-100/80 px-2 py-1 rounded inline-block">
+            <i class="fa-solid fa-money-bill-wave text-rose-600"></i> Auto-settled: PKR ${MghCrmStore.formatPKR(absDiff)} assigned to "Amount Paid (Office Settlement / Dealer Refund)".
+          </div>
+        `;
+      } else {
+        // EXACT PARITY: Perfect 1:1 value match
+        if (cashInEl) cashInEl.value = 0;
+        if (cashOutEl) cashOutEl.value = 0;
+        if (remarksEl) remarksEl.value = `Exchange: Exact parity trade: ${qtyIn}x ${catIn} for ${qtyOut}x ${catOut} (Val: PKR ${totalIn.toLocaleString()}). Zero cash adjustment.`;
+
+        strategyCard.className = 'p-3.5 rounded-xl border border-purple-300 bg-purple-50 text-purple-950 space-y-2';
+        strategyCard.innerHTML = `
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="font-extrabold text-xs flex items-center gap-1.5 text-purple-900">
+              <i class="fa-solid fa-scale-balanced text-purple-600"></i>
+              Exact Parity Exchange: 100% Value Match (PKR ${MghCrmStore.formatPKR(totalIn)})
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-200 text-purple-900">
+              Zero Cash Adjustment
+            </span>
+          </div>
+          <p class="text-[11px] text-purple-900">
+            The incoming files perfectly offset the outgoing files. Both sides value exactly at <strong>PKR ${MghCrmStore.formatPKR(totalIn)}</strong>.
+          </p>
+        `;
+      }
+    }
+
+    // Quick Strategy Preset Helper
+    function autoOptimizeExchange(strategy) {
+      const store = window.mghStore;
+      const catIn = document.getElementById('exchange-cat-in').value;
+      const qtyIn = Number(document.getElementById('exchange-qty-in').value) || 1;
+      const rateIn = Number(document.getElementById('exchange-rate-in').value) || store.rates[catIn] || 0;
+      const totalIn = qtyIn * rateIn;
+
+      let catOut = document.getElementById('exchange-cat-out').value;
+      let rateOut = Number(document.getElementById('exchange-rate-out').value) || store.rates[catOut] || 0;
+
+      if (strategy === 'alternate_10m') {
+        catOut = '10 Marla File';
+        document.getElementById('exchange-cat-out').value = catOut;
+        rateOut = store.rates[catOut] || 2350000;
+        document.getElementById('exchange-rate-out').value = rateOut;
+      }
+
+      if (strategy === 'max_files' || strategy === 'alternate_10m') {
+        const wholeFiles = Math.floor(totalIn / (rateOut || 1));
+        const finalQty = Math.max(1, wholeFiles);
+        document.getElementById('exchange-qty-out').value = finalQty;
+        runExchangeCalculator();
+        showToast(`Optimized: ${finalQty}x ${catOut} selected with remaining cash settled.`);
+      } else if (strategy === 'round_up') {
+        const ceilFiles = Math.ceil(totalIn / (rateOut || 1));
+        const finalQty = Math.max(1, ceilFiles);
+        document.getElementById('exchange-qty-out').value = finalQty;
+        runExchangeCalculator();
+        showToast(`Rounded up: ${finalQty}x ${catOut} selected with top-up cash set.`);
+      }
     }
 
     function validateSerialsInput() {
@@ -1802,6 +2202,43 @@ npx cap open android</pre>
       }
     }
 
+    function validateExchangeSerialsInput() {
+      const rawIn = document.getElementById('exchange-serials-in').value;
+      const serialsIn = rawIn.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+      const rawOut = document.getElementById('exchange-serials-out').value;
+      const serialsOut = rawOut.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+
+      const qtyIn = Number(document.getElementById('exchange-qty-in').value) || 0;
+      const qtyOut = Number(document.getElementById('exchange-qty-out').value) || 0;
+
+      const badgeIn = document.getElementById('badge-serials-in-count');
+      const badgeOut = document.getElementById('badge-serials-out-count');
+      if (badgeIn) badgeIn.innerText = `${serialsIn.length} / ${qtyIn} entered`;
+      if (badgeOut) badgeOut.innerText = `${serialsOut.length} / ${qtyOut} entered`;
+
+      const errorBox = document.getElementById('serial-error-box');
+      const errorText = document.getElementById('serial-error-text');
+      const submitBtn = document.getElementById('btn-submit-trx');
+
+      if (!serialsIn.length && !serialsOut.length) {
+        errorBox.classList.add('hidden');
+        submitBtn.disabled = false;
+        return;
+      }
+
+      const res = window.mghStore.checkSerialDuplicates(serialsOut, null, serialsIn);
+      if (res.hasDuplicate) {
+        errorBox.classList.remove('hidden');
+        errorText.innerText = `DUPLICATE GUARD TRIGGERED: Serial "${res.duplicates[0].serial}" ${res.duplicates[0].reason}`;
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        errorBox.classList.add('hidden');
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
     function handleTransactionSubmit(e) {
       e.preventDefault();
       const store = window.mghStore;
@@ -1809,34 +2246,72 @@ npx cap open android</pre>
       const type = document.querySelector('input[name="trxType"]:checked').value;
       const dealer = document.getElementById('trx-dealer').value.trim();
       const contact = document.getElementById('trx-contact').value.trim();
-      const category = document.getElementById('trx-category').value;
-      const quantity = Number(document.getElementById('trx-qty').value);
-      const serialsRaw = document.getElementById('trx-serials').value;
-      const serials = serialsRaw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
       const paymentMode = document.getElementById('trx-payment-mode').value;
       const cashReceived = Number(document.getElementById('trx-cash-in').value) || 0;
       const cashPaid = Number(document.getElementById('trx-cash-out').value) || 0;
-      const remarks = document.getElementById('trx-remarks').value.trim();
+      let remarks = document.getElementById('trx-remarks').value.trim();
 
-      // Duplicate check again
-      const dupCheck = store.checkSerialDuplicates(serials);
-      if (dupCheck.hasDuplicate) {
-        alert(`Cannot submit: Serial "${dupCheck.duplicates[0].serial}" is already registered!`);
-        return;
-      }
-
-      const newTrx = store.addTransaction({
+      let trxPayload = {
         type,
         dealerName: dealer,
         contact,
-        category,
-        quantity,
-        serials,
         paymentMode,
         cashReceived,
         cashPaid,
         remarks
-      });
+      };
+
+      if (type === 'exchange') {
+        const categoryIn = document.getElementById('exchange-cat-in').value;
+        const quantityIn = Number(document.getElementById('exchange-qty-in').value) || 0;
+        const rateIn = Number(document.getElementById('exchange-rate-in').value) || (store.rates[categoryIn] || 0);
+        const totalValueIn = quantityIn * rateIn;
+        const rawSerialsIn = document.getElementById('exchange-serials-in').value;
+        const serialsIn = rawSerialsIn.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+
+        const categoryOut = document.getElementById('exchange-cat-out').value;
+        const quantityOut = Number(document.getElementById('exchange-qty-out').value) || 0;
+        const rateOut = Number(document.getElementById('exchange-rate-out').value) || (store.rates[categoryOut] || 0);
+        const totalValueOut = quantityOut * rateOut;
+        const rawSerialsOut = document.getElementById('exchange-serials-out').value;
+        const serialsOut = rawSerialsOut.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+
+        const dupCheck = store.checkSerialDuplicates(serialsOut, null, serialsIn);
+        if (dupCheck.hasDuplicate) {
+          alert(`Cannot submit: Serial "${dupCheck.duplicates[0].serial}" is already registered!`);
+          return;
+        }
+
+        trxPayload.category = categoryOut;
+        trxPayload.quantity = quantityOut;
+        trxPayload.rateApplied = rateOut;
+        trxPayload.totalValue = totalValueOut;
+        trxPayload.serials = serialsOut;
+
+        trxPayload.categoryIn = categoryIn;
+        trxPayload.quantityIn = quantityIn;
+        trxPayload.rateIn = rateIn;
+        trxPayload.totalValueIn = totalValueIn;
+        trxPayload.serialsIn = serialsIn;
+        trxPayload.balanceDifference = totalValueOut - totalValueIn;
+      } else {
+        const category = document.getElementById('trx-category').value;
+        const quantity = Number(document.getElementById('trx-qty').value);
+        const serialsRaw = document.getElementById('trx-serials').value;
+        const serials = serialsRaw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+
+        const dupCheck = store.checkSerialDuplicates(serials);
+        if (dupCheck.hasDuplicate) {
+          alert(`Cannot submit: Serial "${dupCheck.duplicates[0].serial}" is already registered!`);
+          return;
+        }
+
+        trxPayload.category = category;
+        trxPayload.quantity = quantity;
+        trxPayload.serials = serials;
+      }
+
+      const newTrx = store.addTransaction(trxPayload);
 
       closeModal('modal-transaction');
       renderAll();
@@ -1963,14 +2438,19 @@ _Anngan Ledger Accounts Desk_`);
         'Dealer Name': t.dealerName,
         'Contact': t.contact,
         'Type': t.type.toUpperCase(),
-        'Category': t.category,
-        'Quantity': t.quantity,
-        'Daily Locked Rate': t.rateApplied,
-        'Total Valuation': t.totalValue,
+        'Trade Summary': t.type === 'exchange' ? `${t.quantityIn || 1}x ${t.categoryIn || ''} ➔ ${t.quantity}x ${t.category}` : `${t.quantity}x ${t.category}`,
+        'Category Issued (Out)': t.category,
+        'Quantity Out': t.quantity,
+        'Rate Out': t.rateApplied,
+        'Total Valuation Out': t.totalValue,
+        'Category Submitted (In)': t.type === 'exchange' ? (t.categoryIn || '') : '—',
+        'Quantity In': t.type === 'exchange' ? (t.quantityIn || 0) : 0,
+        'Valuation In': t.type === 'exchange' ? (t.totalValueIn || 0) : 0,
         'Payment Mode': t.paymentMode,
         'Cash Received': t.cashReceived,
         'Cash Paid': t.cashPaid,
-        'Serials': (t.serials || []).join(', '),
+        'Serials Out (Released)': (t.serials || []).join(', '),
+        'Serials In (Submitted)': (t.serialsIn || []).join(', '),
         'Approval Status': t.approvalStatus.toUpperCase(),
         'Approved By': t.approvedBy || 'Pending',
         'Remarks': t.remarks || ''
@@ -1994,14 +2474,19 @@ _Anngan Ledger Accounts Desk_`);
         'Dealer Name': t.dealerName,
         'Contact': t.contact,
         'Type': t.type.toUpperCase(),
-        'Category': t.category,
-        'Quantity': t.quantity,
-        'Rate': t.rateApplied,
-        'Total Value': t.totalValue,
+        'Trade Summary': t.type === 'exchange' ? `${t.quantityIn || 1}x ${t.categoryIn || ''} ➔ ${t.quantity}x ${t.category}` : `${t.quantity}x ${t.category}`,
+        'Category Out': t.category,
+        'Quantity Out': t.quantity,
+        'Rate Out': t.rateApplied,
+        'Total Value Out': t.totalValue,
+        'Category In': t.type === 'exchange' ? (t.categoryIn || '') : '',
+        'Quantity In': t.type === 'exchange' ? (t.quantityIn || 0) : 0,
+        'Total Value In': t.type === 'exchange' ? (t.totalValueIn || 0) : 0,
         'Payment Mode': t.paymentMode,
         'Cash Recv': t.cashReceived,
         'Cash Paid': t.cashPaid,
-        'Serials': (t.serials || []).join(', '),
+        'Serials Out': (t.serials || []).join(', '),
+        'Serials In': (t.serialsIn || []).join(', '),
         'Status': t.approvalStatus.toUpperCase()
       }));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rowsLedger), "Transactions");

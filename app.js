@@ -601,7 +601,7 @@ class MghCrmStore {
       }
       // Exchange (Target file issued out, source files taken in)
       else if (trx.type === 'exchange') {
-        // Target file issued
+        // Target file issued out (requires CEO approval)
         if (inv[trx.category]) {
           if (trx.approvalStatus === 'approved') {
             inv[trx.category].outApproved += Number(trx.quantity);
@@ -609,10 +609,11 @@ class MghCrmStore {
             inv[trx.category].outPending += Number(trx.quantity);
           }
         }
-        // Source files taken in
-        if (trx.exchangeInDetails && inv['Green Slip']) {
-          // If source was green slips
-          inv['Green Slip'].in += Number(trx.exchangeInCount || 0);
+        // Source files taken in from dealer
+        const inCat = trx.categoryIn || trx.exchangeInDetails;
+        const inCount = Number(trx.quantityIn || trx.exchangeInCount || 0);
+        if (inCat && inv[inCat]) {
+          inv[inCat].in += inCount;
         }
       }
     });
@@ -656,9 +657,11 @@ class MghCrmStore {
     };
   }
 
-  // Duplicate Serial Number Guard
-  checkSerialDuplicates(serialsToCheck, currentTrxId = null) {
-    if (!serialsToCheck || !serialsToCheck.length) return { hasDuplicate: false };
+  // Duplicate Serial Number Guard (Guards both outgoing and incoming exchange serials)
+  checkSerialDuplicates(serialsToCheck, currentTrxId = null, serialsInToCheck = null) {
+    const listOut = Array.isArray(serialsToCheck) ? serialsToCheck : [];
+    const listIn = Array.isArray(serialsInToCheck) ? serialsInToCheck : [];
+    if (!listOut.length && !listIn.length) return { hasDuplicate: false, duplicates: [] };
 
     const seenInTrx = new Map();
     // Gather all existing serials from approved and pending transactions
@@ -670,21 +673,30 @@ class MghCrmStore {
         for (const s of trx.serials) {
           const clean = s.trim().toUpperCase();
           if (clean) {
-            seenInTrx.set(clean, { trxId: trx.id, type: trx.type, status: trx.approvalStatus });
+            seenInTrx.set(clean, { trxId: trx.id, type: trx.type, status: trx.approvalStatus, side: 'Issued' });
+          }
+        }
+      }
+      if (trx.serialsIn && Array.isArray(trx.serialsIn)) {
+        for (const s of trx.serialsIn) {
+          const clean = s.trim().toUpperCase();
+          if (clean) {
+            seenInTrx.set(clean, { trxId: trx.id, type: trx.type, status: trx.approvalStatus, side: 'Received' });
           }
         }
       }
     }
 
-    // Check input serials
     const duplicates = [];
     const internalDuplicates = new Set();
-    for (const s of serialsToCheck) {
+
+    // Check outgoing serials
+    for (const s of listOut) {
       const clean = s.trim().toUpperCase();
       if (!clean) continue;
 
       if (internalDuplicates.has(clean)) {
-        duplicates.push({ serial: clean, reason: 'Duplicate in current entry input' });
+        duplicates.push({ serial: clean, reason: 'Duplicate in current input list' });
       } else {
         internalDuplicates.add(clean);
       }
@@ -693,7 +705,27 @@ class MghCrmStore {
         const match = seenInTrx.get(clean);
         duplicates.push({
           serial: clean,
-          reason: `Already registered in transaction ${match.trxId} (${match.type.toUpperCase()} - ${match.status.toUpperCase()})`
+          reason: `Already registered in transaction ${match.trxId} (${match.type.toUpperCase()} - ${match.side})`
+        });
+      }
+    }
+
+    // Check incoming serials
+    for (const s of listIn) {
+      const clean = s.trim().toUpperCase();
+      if (!clean) continue;
+
+      if (internalDuplicates.has(clean)) {
+        duplicates.push({ serial: clean, reason: 'Serial appears in both incoming & outgoing or is duplicated' });
+      } else {
+        internalDuplicates.add(clean);
+      }
+
+      if (seenInTrx.has(clean)) {
+        const match = seenInTrx.get(clean);
+        duplicates.push({
+          serial: clean,
+          reason: `Already registered in transaction ${match.trxId} (${match.type.toUpperCase()} - ${match.side})`
         });
       }
     }
@@ -707,7 +739,17 @@ class MghCrmStore {
   // Add Transaction
   addTransaction(trxData) {
     const newId = `TRX-${new Date().getFullYear()}-${String(this.transactions.length + 801).padStart(4, '0')}`;
-    const rateApplied = this.rates[trxData.category] || 0;
+    const rateApplied = Number(trxData.rateApplied) || (this.rates[trxData.category] || 0);
+    const quantity = Number(trxData.quantity) || 0;
+    const totalValue = Number(trxData.totalValue) || (quantity * rateApplied);
+
+    const isExchange = trxData.type === 'exchange';
+    const categoryIn = isExchange ? (trxData.categoryIn || trxData.exchangeInDetails || '') : null;
+    const quantityIn = isExchange ? Number(trxData.quantityIn || trxData.exchangeInCount || 0) : 0;
+    const rateIn = isExchange ? (Number(trxData.rateIn) || (this.rates[categoryIn] || 0)) : 0;
+    const totalValueIn = isExchange ? (Number(trxData.totalValueIn) || (quantityIn * rateIn)) : 0;
+    const serialsIn = isExchange ? (trxData.serialsIn || []) : [];
+    const balanceDifference = isExchange ? (totalValue - totalValueIn) : 0;
 
     let approvalStatus = 'approved';
     let approvedBy = 'Staff Direct Intake';
@@ -717,7 +759,7 @@ class MghCrmStore {
     if (trxData.type === 'issuance' || trxData.type === 'exchange') {
       if (this.currentRole === 'CEO') {
         approvalStatus = 'approved';
-        approvedBy = 'CEO Direct Sign-off';
+        approvedBy = this.currentMember ? `${this.currentMember.name} (CEO Direct Sign-off)` : 'CEO Direct Sign-off';
       } else {
         approvalStatus = 'pending';
         approvedBy = null;
@@ -732,18 +774,24 @@ class MghCrmStore {
       contact: trxData.contact,
       type: trxData.type,
       category: trxData.category,
-      quantity: Number(trxData.quantity),
+      quantity: quantity,
       rateApplied: rateApplied,
-      totalValue: Number(trxData.quantity) * rateApplied,
+      totalValue: totalValue,
       paymentMode: trxData.paymentMode,
       cashReceived: Number(trxData.cashReceived || 0),
       cashPaid: Number(trxData.cashPaid || 0),
       remarks: trxData.remarks || '',
       serials: trxData.serials || [],
-      exchangeInDetails: trxData.exchangeInDetails || null,
-      exchangeInCount: trxData.exchangeInCount || 0,
-      exchangeInValue: trxData.exchangeInValue || 0,
-      serialsIn: trxData.serialsIn || [],
+      // Two-Way Exchange Fields
+      categoryIn,
+      quantityIn,
+      rateIn,
+      totalValueIn,
+      serialsIn,
+      balanceDifference,
+      exchangeInDetails: categoryIn,
+      exchangeInCount: quantityIn,
+      exchangeInValue: totalValueIn,
       approvalStatus,
       approvedBy,
       approvedAt
@@ -754,9 +802,12 @@ class MghCrmStore {
 
     // Push notification trigger
     if (approvalStatus === 'pending') {
+      const summaryMsg = isExchange 
+        ? `Exchange trade: ${quantityIn}x ${categoryIn} ➔ ${quantity}x ${transaction.category}` 
+        : `${transaction.quantity}x ${transaction.category}`;
       this.sendPushNotification(
         '🚨 CEO Approval Required',
-        `Staff logged ${transaction.quantity}x ${transaction.category} for ${transaction.dealerName}. Review on dashboard.`
+        `Staff logged ${summaryMsg} for ${transaction.dealerName}. Review on dashboard.`
       );
     }
     return transaction;
@@ -880,6 +931,48 @@ class MghCrmStore {
         ? '⏳ PENDING CEO APPROVAL' 
         : '❌ REJECTED';
 
+    if (trx.type === 'exchange') {
+      const serialsInList = (trx.serialsIn && trx.serialsIn.length) ? trx.serialsIn.join(', ') : 'None specified';
+      const netCashText = trx.cashReceived > 0 
+        ? `${MghCrmStore.formatPKR(trx.cashReceived)} (Received from Dealer)`
+        : trx.cashPaid > 0 
+          ? `${MghCrmStore.formatPKR(trx.cashPaid)} (Office Refund to Dealer)`
+          : 'PKR 0 (Exact Parity / Even Exchange)';
+
+      return `🏡 *ANNGAN LEDGER CRM*
+*OFFICIAL TWO-WAY FILE EXCHANGE RECEIPT*
+*Inventory Context:* MGH Pakistan Housing Files
+----------------------------------------
+*Receipt ID:* ${trx.id}
+*Date:* ${dateFormatted}
+*Dealer:* ${trx.dealerName} (${trx.contact})
+*Transaction:* FILE EXCHANGE TRADE
+
+📥 *FILES RECEIVED FROM DEALER (INCOMING):*
+• *Category:* ${trx.categoryIn || trx.exchangeInDetails || 'N/A'}
+• *Quantity:* ${trx.quantityIn || trx.exchangeInCount || 0} File(s)
+• *Rate In:* ${MghCrmStore.formatPKR(trx.rateIn || 0)}
+• *Total In Valuation:* ${MghCrmStore.formatPKR(trx.totalValueIn || 0)}
+• *Serials Received:* ${serialsInList}
+
+📤 *FILES RELEASED IN RETURN (OUTGOING):*
+• *Category:* ${trx.category}
+• *Quantity:* ${trx.quantity} File(s)
+• *Rate Out:* ${MghCrmStore.formatPKR(trx.rateApplied)}
+• *Total Out Valuation:* ${MghCrmStore.formatPKR(trx.totalValue)}
+• *Serials Issued:* ${serialsList}
+
+💰 *FINANCIAL SETTLEMENT:*
+• *Value Difference:* ${MghCrmStore.formatPKR(Math.abs((trx.totalValue || 0) - (trx.totalValueIn || 0)))}
+• *Cash Adjustment:* ${netCashText}
+• *Payment Mode:* ${trx.paymentMode}
+• *CEO Authority Status:* ${statusText}
+${trx.approvedBy ? `*Executive Stamp:* ${trx.approvedBy}\n` : ''}• *Office Notes:* ${trx.remarks || 'Standard exchange trade settlement'}
+----------------------------------------
+_Anngan Ledger CRM - Verified Digital Khata System_
+_Official Accounts Desk_`;
+    }
+
     return `🏡 *ANNGAN LEDGER CRM*
 *OFFICIAL TRANSACTION RECEIPT*
 *Inventory Context:* MGH Pakistan Housing Files
@@ -907,6 +1000,27 @@ _Official Accounts Desk_`;
 
   // CEO Alert message
   generateCeoAlertText(trx) {
+    if (trx.type === 'exchange') {
+      const serialsOutList = (trx.serials && trx.serials.length) ? trx.serials.join(', ') : 'Pending allocation';
+      const serialsInList = (trx.serialsIn && trx.serialsIn.length) ? trx.serialsIn.join(', ') : 'None listed';
+      const cashText = trx.cashReceived > 0 
+        ? `Recv: ${MghCrmStore.formatPKR(trx.cashReceived)}` 
+        : (trx.cashPaid > 0 ? `Paid: ${MghCrmStore.formatPKR(trx.cashPaid)}` : 'Even Parity');
+
+      return `🚨 *ANNGAN CRM - CEO APPROVAL GATE (FILE EXCHANGE)*
+Staff has logged a two-way file exchange requiring your executive sign-off before physical files can be handed out:
+
+• *Trx ID:* ${trx.id}
+• *Dealer:* ${trx.dealerName} (${trx.contact})
+• *Trade:* ${trx.quantityIn}x ${trx.categoryIn} ➔ ${trx.quantity}x ${trx.category}
+• *Valuation:* In: ${MghCrmStore.formatPKR(trx.totalValueIn)} | Out: ${MghCrmStore.formatPKR(trx.totalValue)}
+• *Net Cash:* ${cashText} (${trx.paymentMode})
+• *Serials Received:* ${serialsInList}
+• *Serials to Release:* ${serialsOutList}
+
+Please review on the Anngan CRM Dashboard to Approve or Reject before physical handover.`;
+    }
+
     const serialsList = (trx.serials && trx.serials.length) ? trx.serials.join(', ') : 'Pending allocation';
     return `🚨 *ANNGAN CRM - CEO APPROVAL GATE*
 Admin staff has submitted a file issuance request requiring your executive approval:
