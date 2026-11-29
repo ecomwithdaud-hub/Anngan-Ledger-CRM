@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.netlify.anngan_ledger_crm.twa",
+    "sha256_cert_fingerprints": ["55:AE:5E:2F:CC:7D:33:50:B7:C5:4D:C7:2F:5E:80:47:06:2A:E2:45:26:D3:A4:24:72:D8:F8:65:F6:DF:90:7F"]
+  }
+}]
