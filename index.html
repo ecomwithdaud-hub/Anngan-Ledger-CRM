@@ -315,25 +315,25 @@
         <div class="bg-gradient-to-br from-mgh-900 to-slate-900 rounded-2xl p-6 text-white shadow-md flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-4">
-              <span class="text-xs uppercase tracking-wider font-bold text-amber-400"><i class="fa-solid fa-calculator mr-1"></i> Conversion Assistant</span>
-              <span class="text-[11px] bg-white/10 px-2 py-0.5 rounded text-slate-300">Daily Formula</span>
+              <span class="text-xs uppercase tracking-wider font-bold text-amber-400"><i class="fa-solid fa-arrow-right-arrow-left mr-1"></i> Trade Assistant</span>
+              <span class="text-[11px] bg-white/10 px-2 py-0.5 rounded text-emerald-300">Live Parity Math</span>
             </div>
-            <h4 class="text-lg font-bold font-heading mb-2">Automated File Trade Difference</h4>
+            <h4 class="text-lg font-bold font-heading mb-2">Automated Two-Way File Exchange</h4>
             <p class="text-xs text-slate-300 mb-4 leading-relaxed">
-              Dealers frequently exchange smaller files (e.g. 13 to 15 Green Slips) for 1 Kanal file. Our calculator instantly determines exact cash receivable or payable at active market rates.
+              Seamlessly exchange submitted files (Green Slips, Submissions, 10 Marlas) for target files with dual serial tracking and instant surplus or deficit cash settlement.
             </p>
             <div class="bg-white/10 rounded-xl p-3 text-xs space-y-2 border border-white/10">
-              <div class="flex justify-between">
-                <span class="text-slate-300">14 Green Slips @ PKR 310K:</span>
-                <span class="font-bold text-white">PKR 4,340,000</span>
+              <div class="flex justify-between items-center text-slate-200">
+                <span><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Dual Serial Tracking</span>
+                <span class="text-emerald-300 font-semibold">In & Out Serials</span>
               </div>
-              <div class="flex justify-between">
-                <span class="text-slate-300">1x 1 Kanal File @ PKR 4.2M:</span>
-                <span class="font-bold text-white">PKR 4,200,000</span>
+              <div class="flex justify-between items-center text-slate-200">
+                <span><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Live Market Parity</span>
+                <span class="text-emerald-300 font-semibold">Dynamic Math</span>
               </div>
-              <div class="border-t border-white/20 pt-1.5 flex justify-between font-bold text-amber-300">
-                <span>Office Cash Settlement (Paid):</span>
-                <span>PKR 140,000</span>
+              <div class="flex justify-between items-center text-slate-200">
+                <span><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Cash Settlement</span>
+                <span class="text-amber-300 font-semibold">Auto-calculated</span>
               </div>
             </div>
           </div>
@@ -521,7 +521,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Search Dealer / Serial / ID</label>
-            <input type="text" id="filter-search" oninput="renderLedger()" placeholder="e.g. Al-Madina or MGH-KN-1024" class="w-full bg-white border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
+            <input type="text" id="filter-search" oninput="renderLedger()" placeholder="Search by Dealer, ID or Serial..." class="w-full bg-white border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-mgh-600 focus:outline-none">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Transaction Type</label>
@@ -776,13 +776,8 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Dealer / Submitter Name *</label>
-            <input type="text" id="trx-dealer" list="dealers-datalist" required placeholder="e.g. Al-Madina Real Estate" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-mgh-600 focus:outline-none font-medium">
+            <input type="text" id="trx-dealer" list="dealers-datalist" required placeholder="Enter Dealer or Buyer Name" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-mgh-600 focus:outline-none font-medium">
             <datalist id="dealers-datalist">
-              <option value="Al-Madina Real Estate">
-              <option value="Chaudhry & Sons Builders">
-              <option value="Raja Estate Network">
-              <option value="Mangla City Associates">
-              <option value="Malik Real Estate & Builders">
             </datalist>
           </div>
           <div>
@@ -1153,8 +1148,8 @@
           <button type="button" onclick="exportDataBackup()" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs flex items-center gap-1">
             <i class="fa-solid fa-download"></i> Backup JSON
           </button>
-          <button type="button" onclick="resetAllDemoData()" class="py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-lg text-xs flex items-center gap-1">
-            <i class="fa-solid fa-rotate-left"></i> Reset Demo
+          <button type="button" onclick="purgeAllLedgerData()" class="py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold border border-rose-300 rounded-lg text-xs flex items-center gap-1 transition" title="Purge all ledger records to clean state">
+            <i class="fa-solid fa-trash-can"></i> Purge All Data
           </button>
         </div>
       </div>
@@ -1382,6 +1377,21 @@ npx cap open android</pre>
       renderKhata();
       renderReports();
       runCalculator();
+      updateDealersDatalist();
+    }
+
+    function updateDealersDatalist() {
+      const dl = document.getElementById('dealers-datalist');
+      if (!dl) return;
+      dl.innerHTML = '';
+      const store = window.mghStore;
+      if (store && store.dealers) {
+        store.dealers.forEach(d => {
+          const opt = document.createElement('option');
+          opt.value = d.name;
+          dl.appendChild(opt);
+        });
+      }
     }
 
     function renderRoleUI() {
@@ -1541,6 +1551,11 @@ npx cap open android</pre>
       const tbody = document.getElementById('recent-ledger-tbody');
       tbody.innerHTML = '';
       const recent = store.transactions.slice(0, 5);
+
+      if (recent.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 font-medium"><i class="fa-solid fa-folder-open text-slate-300 text-3xl mb-2 block"></i>No transactions recorded yet.<br><span class="text-xs text-slate-400">Click "+ New Entry" to record your first transaction.</span></td></tr>`;
+        return;
+      }
 
       recent.forEach(t => {
         const tr = document.createElement('tr');
@@ -1805,6 +1820,11 @@ npx cap open android</pre>
       const store = window.mghStore;
       const container = document.getElementById('khata-cards-grid');
       container.innerHTML = '';
+
+      if (store.dealers.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-12 bg-slate-50 rounded-xl border border-slate-200"><i class="fa-solid fa-address-book text-slate-300 text-3xl mb-2 block"></i><h4 class="font-bold text-slate-700 text-sm">No Dealer Accounts Yet</h4><p class="text-xs text-slate-400 mt-1">Dealer accounts will appear automatically as you log new transactions.</p></div>`;
+        return;
+      }
 
       const query = (document.getElementById('khata-search')?.value || '').toLowerCase();
 
@@ -2637,12 +2657,16 @@ _Anngan Ledger Accounts Desk_`);
       showToast('JSON Backup downloaded.');
     }
 
-    function resetAllDemoData() {
-      if (confirm('Are you sure you want to reset demo data back to default?')) {
-        window.mghStore.resetToDefault();
+    function purgeAllLedgerData() {
+      if (window.mghStore.currentRole !== 'CEO') {
+        alert('Access Restricted: Only CEO Sheikh Daud has executive authorization to purge CRM data.');
+        return;
+      }
+      if (confirm('CAUTION: Are you sure you want to permanently DELETE ALL transactions, dealer records, and reset balances to PKR 0? This cannot be undone.')) {
+        window.mghStore.purgeAllData();
         closeModal('modal-settings');
         renderAll();
-        showToast('Demo data reset to factory state.');
+        showToast('All transactions, test data, and balances purged to clean state.');
       }
     }
 

@@ -16,124 +16,18 @@ const DEFAULT_RATES = {
 };
 
 const DEFAULT_INITIAL_STOCK = {
-  '1 Kanal File': 18,
-  '10 Marla File': 25,
-  'Green Slip': 140,
-  'Submission File': 85,
-  'Open File': 32,
-  'Zamindar File': 19,
-  'Affidavit File': 12
+  '1 Kanal File': 0,
+  '10 Marla File': 0,
+  'Green Slip': 0,
+  'Submission File': 0,
+  'Open File': 0,
+  'Zamindar File': 0,
+  'Affidavit File': 0
 };
 
-const DEFAULT_DEALERS = [
-  { id: 'D-01', name: 'Al-Madina Real Estate', representative: 'Sheikh Tariq', phone: '+923005123456', city: 'Mangla / Mirpur' },
-  { id: 'D-02', name: 'Chaudhry & Sons Builders', representative: 'Chaudhry Munir', phone: '+923218765432', city: 'Dina / Jhelum' },
-  { id: 'D-03', name: 'Raja Estate Network', representative: 'Raja Nadeem', phone: '+923339876543', city: 'Islamabad' },
-  { id: 'D-04', name: 'Mangla City Associates', representative: 'Haji Farooq', phone: '+923451122334', city: 'Mangla' },
-  { id: 'D-05', name: 'Malik Real Estate & Builders', representative: 'Malik Waqas', phone: '+923016677889', city: 'Mirpur AK' }
-];
+const DEFAULT_DEALERS = [];
 
-const DEFAULT_TRANSACTIONS = [
-  {
-    id: 'TRX-2026-0801',
-    date: '2026-11-20T10:30:00',
-    dealerName: 'Al-Madina Real Estate',
-    contact: '+923005123456',
-    type: 'intake',
-    category: 'Green Slip',
-    quantity: 14,
-    rateApplied: 310000,
-    totalValue: 4340000,
-    paymentMode: 'Cash',
-    cashReceived: 4340000,
-    cashPaid: 0,
-    remarks: 'Bulk intake for Sector B clearance',
-    serials: ['MGH-GS-8821', 'MGH-GS-8822', 'MGH-GS-8823', 'MGH-GS-8824', 'MGH-GS-8825', 'MGH-GS-8826', 'MGH-GS-8827', 'MGH-GS-8828', 'MGH-GS-8829', 'MGH-GS-8830', 'MGH-GS-8831', 'MGH-GS-8832', 'MGH-GS-8833', 'MGH-GS-8834'],
-    approvalStatus: 'approved',
-    approvedBy: 'CEO (Automatic for Intake)',
-    approvedAt: '2026-11-20T10:30:00'
-  },
-  {
-    id: 'TRX-2026-0802',
-    date: '2026-11-21T11:45:00',
-    dealerName: 'Chaudhry & Sons Builders',
-    contact: '+923218765432',
-    type: 'issuance',
-    category: '1 Kanal File',
-    quantity: 1,
-    rateApplied: 4200000,
-    totalValue: 4200000,
-    paymentMode: 'Online Transfer',
-    cashReceived: 4200000,
-    cashPaid: 0,
-    remarks: 'Direct file issuance against full bank receipt',
-    serials: ['MGH-KN-1024'],
-    approvalStatus: 'approved',
-    approvedBy: 'CEO (Executive Approval)',
-    approvedAt: '2026-11-21T12:10:00'
-  },
-  {
-    id: 'TRX-2026-0803',
-    date: '2026-11-22T14:15:00',
-    dealerName: 'Raja Estate Network',
-    contact: '+923339876543',
-    type: 'exchange',
-    category: '1 Kanal File',
-    exchangeInDetails: '14 Green Slips',
-    exchangeInCount: 14,
-    exchangeInValue: 4340000,
-    quantity: 1,
-    rateApplied: 4200000,
-    totalValue: 4200000,
-    paymentMode: 'Cash',
-    cashReceived: 0,
-    cashPaid: 140000, // Office paid dealer difference
-    remarks: 'Exchange trade: 14 Green Slips traded for 1 Kanal file. Cash difference PKR 140,000 paid to dealer.',
-    serials: ['MGH-KN-1025'],
-    serialsIn: ['MGH-GS-9001', 'MGH-GS-9002', 'MGH-GS-9003', 'MGH-GS-9004', 'MGH-GS-9005', 'MGH-GS-9006', 'MGH-GS-9007', 'MGH-GS-9008', 'MGH-GS-9009', 'MGH-GS-9010', 'MGH-GS-9011', 'MGH-GS-9012', 'MGH-GS-9013', 'MGH-GS-9014'],
-    approvalStatus: 'approved',
-    approvedBy: 'CEO (Trade Approved)',
-    approvedAt: '2026-11-22T14:40:00'
-  },
-  {
-    id: 'TRX-2026-0804',
-    date: '2026-11-23T16:00:00',
-    dealerName: 'Mangla City Associates',
-    contact: '+923451122334',
-    type: 'issuance',
-    category: '10 Marla File',
-    quantity: 2,
-    rateApplied: 2350000,
-    totalValue: 4700000,
-    paymentMode: 'Online Transfer',
-    cashReceived: 4700000,
-    cashPaid: 0,
-    remarks: 'Online Bank Transfer receipt submitted, awaiting CEO approval',
-    serials: ['MGH-10M-501', 'MGH-10M-502'],
-    approvalStatus: 'pending',
-    approvedBy: null,
-    approvedAt: null
-  },
-  {
-    id: 'TRX-2026-0805',
-    date: '2026-11-23T17:30:00',
-    dealerName: 'Malik Real Estate & Builders',
-    contact: '+923016677889',
-    type: 'issuance',
-    category: 'Zamindar File',
-    quantity: 1,
-    rateApplied: 1450000,
-    totalValue: 1450000,
-    paymentMode: 'Cash',
-    cashReceived: 1450000,
-    cashPaid: 0,
-    remarks: 'Awaiting CEO final sign-off before physical handover',
-    serials: ['MGH-ZM-309'],
-    approvalStatus: 'pending',
-    approvedBy: null,
-    approvedAt: null
-  }
-];
+const DEFAULT_TRANSACTIONS = [];
 
 // Embedded Firebase Configuration for Instant Cloud Sync
 const DEFAULT_FIREBASE_CONFIG = {
@@ -177,7 +71,7 @@ const DEFAULT_AUTHORIZED_MEMBERS = [
 // App State Management
 class MghCrmStore {
   constructor() {
-    this.storageKey = 'ANNGAN_CRM_STATE_V2';
+    this.storageKey = 'ANNGAN_CRM_STATE_V3';
     this.members = [...DEFAULT_AUTHORIZED_MEMBERS];
     this.currentMember = null;
     this.currentRole = 'Staff'; // Restricted until authenticated
@@ -194,12 +88,12 @@ class MghCrmStore {
 
   loadState() {
     try {
-      const saved = localStorage.getItem(this.storageKey) || localStorage.getItem('MGH_CRM_STATE_V1');
+      const saved = localStorage.getItem(this.storageKey);
       if (saved) {
         const parsed = JSON.parse(saved);
         this.rates = parsed.rates || { ...DEFAULT_RATES };
-        this.dealers = parsed.dealers || [...DEFAULT_DEALERS];
-        this.transactions = (parsed.transactions || [...DEFAULT_TRANSACTIONS]).map(t => {
+        this.dealers = Array.isArray(parsed.dealers) ? parsed.dealers : [];
+        this.transactions = (Array.isArray(parsed.transactions) ? parsed.transactions : []).map(t => {
           if (t.paymentMode === 'Check/PDC') {
             t.paymentMode = 'Online Transfer';
             t.cashReceived = t.cashReceived || t.totalValue || 0;
@@ -212,9 +106,7 @@ class MghCrmStore {
         this.firebaseConfig = parsed.firebaseConfig || { ...DEFAULT_FIREBASE_CONFIG };
         this.members = (parsed.members && parsed.members.length) ? parsed.members : [...DEFAULT_AUTHORIZED_MEMBERS];
         this.notificationsEnabled = parsed.notificationsEnabled || false;
-        this.rateAuditLog = parsed.rateAuditLog || [
-          { date: '2026-11-20 09:00', updatedBy: 'CEO', changes: 'Initial market rates calibrated for November cycle' }
-        ];
+        this.rateAuditLog = Array.isArray(parsed.rateAuditLog) ? parsed.rateAuditLog : [];
 
         // Restore active user session from local storage
         try {
@@ -243,8 +135,8 @@ class MghCrmStore {
 
     // Default Fallback
     this.rates = { ...DEFAULT_RATES };
-    this.dealers = [...DEFAULT_DEALERS];
-    this.transactions = [...DEFAULT_TRANSACTIONS];
+    this.dealers = [];
+    this.transactions = [];
     this.initialStock = { ...DEFAULT_INITIAL_STOCK };
     this.ceoPhone = '+923005123456';
     this.firebaseConfig = { ...DEFAULT_FIREBASE_CONFIG };
@@ -252,10 +144,19 @@ class MghCrmStore {
     this.currentMember = null;
     this.currentRole = 'Staff';
     this.notificationsEnabled = false;
-    this.rateAuditLog = [
-      { date: '2026-11-20 09:00', updatedBy: 'CEO', changes: 'Initial market rates calibrated for November cycle' }
-    ];
+    this.rateAuditLog = [];
     this.saveState();
+  }
+
+  purgeAllData() {
+    this.transactions = [];
+    this.dealers = [];
+    this.rateAuditLog = [];
+    for (const cat in this.initialStock) {
+      this.initialStock[cat] = 0;
+    }
+    this.saveState();
+    return true;
   }
 
   saveState() {
@@ -299,10 +200,10 @@ class MghCrmStore {
           if (remoteData && remoteData.lastUpdated && remoteData.lastUpdated !== this.lastLocalSaveTime) {
             console.log('🔄 Live cloud update received from remote device!');
             this.rates = remoteData.rates || this.rates;
-            this.dealers = remoteData.dealers || this.dealers;
-            this.transactions = remoteData.transactions || this.transactions;
+            this.dealers = Array.isArray(remoteData.dealers) ? remoteData.dealers : [];
+            this.transactions = Array.isArray(remoteData.transactions) ? remoteData.transactions : [];
             this.initialStock = remoteData.initialStock || this.initialStock;
-            this.rateAuditLog = remoteData.rateAuditLog || this.rateAuditLog;
+            this.rateAuditLog = Array.isArray(remoteData.rateAuditLog) ? remoteData.rateAuditLog : [];
             if (remoteData.members && Array.isArray(remoteData.members) && remoteData.members.length) {
               this.members = remoteData.members;
               if (this.currentMember) {
